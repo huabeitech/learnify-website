@@ -40,30 +40,43 @@ export default {
     ],
   ],
   themeConfig: {
-    colorMode: { disableSwitch: true },
+    colorMode: { disableSwitch: false, defaultMode: "light" },
     navbar: {
-      title: "青禾学院",
+      title: "Learnify",
       logo: { src: "img/logo.svg", alt: "" },
       items: [
-        { label: "产品功能", activeBaseRegex: "^$", to: "/#products" },
-        { label: "培训场景", activeBaseRegex: "^$", to: "/#scenarios" },
-        { label: "进阶功能", type: "dropdown", items: advanced },
-        { label: "部署方案", activeBaseRegex: "^$", to: "/#deployment" },
-        { label: "商业服务", to: "/docs/services" },
+        { label: "快速上手", activeBaseRegex: "^$", to: "/#quick-start" },
+        { label: "功能", activeBaseRegex: "^$", to: "/#features" },
+        { label: "部署", activeBaseRegex: "^$", to: "/#routing" },
         {
-          label: "指南与帮助",
+          label: "更多",
           type: "dropdown",
           items: [
-            ...guides,
+            { label: "培训场景", activeBaseRegex: "^$", to: "/#scenarios" },
+            ...advanced,
+            { label: "商业服务", to: "/docs/services" },
             { label: "常见问题", activeBaseRegex: "^$", to: "/#faq" },
           ],
         },
         { label: "GitHub", href: github, position: "right", className: "repo" },
-        ...portals.map((item, i) => ({
-          ...item,
+        {
+          label: "使用文档",
+          type: "dropdown",
           position: "right",
-          className: i ? "manage" : "study",
-        })),
+          items: guides,
+        },
+        {
+          label: "进入学员端 ↗",
+          href: app + "/learn",
+          position: "right",
+          className: "access",
+        },
+        {
+          label: "管理后台",
+          href: app + "/dashboard",
+          position: "right",
+          className: "mobile-only",
+        },
       ],
     },
     footer: {

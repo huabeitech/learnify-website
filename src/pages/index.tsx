@@ -1,156 +1,341 @@
-import { useEffect, useState } from "react";
+import { useState, useEffect } from "react";
 import Layout from "@theme/Layout";
 import Link from "@docusaurus/Link";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
-import { GraduationCap, LayoutDashboard, ChevronDown } from "lucide-react";
-import { steps, features, plans, scenarios, questions } from "../content";
 import useBrokenLinks from "@docusaurus/useBrokenLinks";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  NotebookPen,
+  ListChecks,
+  GraduationCap,
+  ChartColumn,
+  FileCheck2,
+  LayoutDashboard,
+  PackageOpen,
+  Server,
+  Terminal,
+  Copy,
+  Check,
+  ChevronDown,
+  Database,
+  Network,
+  ScrollText,
+  Power,
+  Monitor,
+  Box,
+  BookMarked,
+} from "lucide-react";
+import TrainingBoard from "../components/TrainingBoard";
+import { quickStart, scenarios, questions, commands } from "../content";
 import "./home.css";
 
-function Section(props: React.ComponentProps<"section">) {
-  useBrokenLinks().collectAnchor(props.id);
-  return <section {...props} />;
-}
+const modules = [
+  [
+    BookOpen,
+    "课程学习",
+    "reader",
+    "按章节阅读图文和 PDF，回到课程时从上次的阅读位置继续。",
+    "learner",
+  ],
+  [
+    NotebookPen,
+    "题库管理",
+    "questions",
+    "从 Excel 批量导入试题，按知识点整理题目、标准答案与解析。",
+    "training",
+  ],
+  [
+    ListChecks,
+    "专项练习",
+    "learner",
+    "根据岗位安排练习，学员可逐题作答或进入背题模式复习。",
+    "learner",
+  ],
+  [
+    GraduationCap,
+    "在线考试",
+    "exam-integrity-settings",
+    "选择试卷和考生，设置考试时长、选项乱序与切屏检测。",
+    "integrity",
+  ],
+  [
+    FileCheck2,
+    "智能阅卷",
+    "ai-exam-grading",
+    "按考试启用 AI 阅卷，评分依据不足时交给阅卷人复核。",
+    "grading",
+  ],
+  [
+    ChartColumn,
+    "学习统计",
+    "course-enrollments",
+    "核对课程指派名单和个人学习进度，及时跟进未完成的任务。",
+    "training",
+  ],
+  [
+    BookMarked,
+    "互动课件",
+    "courseware/studio",
+    "用参考材料生成互动课件，在制作台内试学后再发布。需要配置 Agent。",
+    "courseware",
+  ],
+] as const;
+const commandIcons = [Monitor, Network, Box, Database, ScrollText, Power];
 
-function Workbench() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  useEffect(() => {
-    if (paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches)
-      return;
-    const timer = setInterval(
-      () => setIndex((i) => (i + 1) % steps.length),
-      5000,
-    );
-    return () => clearInterval(timer);
-  }, [paused]);
-
+function Section({ id, children }: { id: string; children: React.ReactNode }) {
+  useBrokenLinks().collectAnchor(id);
   return (
-    <div
-      className="workbench"
-      onMouseEnter={() => setPaused(true)}
-      onFocus={() => setPaused(true)}
-    >
-      <div className="bar">
-        <span />
-        <b>LEARNIFY WORKBENCH · 4-STEP FLOW</b>
-      </div>
-      <div className="switches" role="group" aria-label="培训流程示例">
-        {steps.map(({ name, code }, i) => (
-          <button
-            key={name}
-            aria-pressed={index === i}
-            onClick={() => {
-              setPaused(true);
-              setIndex(i);
-            }}
-          >
-            <small>
-              0{i + 1} {code}
-            </small>
-            {name}
-          </button>
-        ))}
-      </div>
-      <div className="samples">
-        {steps.map((step, i) => (
-          <div className="sample" key={step.code} aria-hidden={i !== index}>
-            <strong>
-              STEP 0{i + 1} · {step.label}
-            </strong>
-            <h3>{step.title}</h3>
-            <p>{step.text}</p>
-            {step.rows.map(([title, value]) => (
-              <div className="sampleRow" key={title}>
-                {title}
-                <span>{value}</span>
-              </div>
-            ))}
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-function Scenarios() {
-  const [index, select] = useState(0);
-  const [name, title, description, first, second, third, image, guide] =
-    scenarios[index];
-  return (
-    <Section className="soft" id="scenarios">
-      <div className="wrap">
-        <Heading
-          label="培训场景 · SCENARIOS"
-          title="从入职到考核，按任务安排培训"
-          description="选择一项培训任务，查看负责人要做的三件事和对应的操作界面。"
-        />
-        <div className="switches" role="group" aria-label="培训场景">
-          {scenarios.map(([name], i) => (
-            <button
-              key={name}
-              aria-pressed={index === i}
-              onClick={() => select(i)}
-            >
-              <small>SCENE 0{i + 1}</small>
-              {name}
-            </button>
-          ))}
-        </div>
-        <div className="case">
-          <div>
-            <small>
-              场景 0{index + 1} · {name}
-            </small>
-            <h3>{title}</h3>
-            <p className="highlight">{description}</p>
-            {[first, second, third].map((line, i) => (
-              <p className="line" key={line}>
-                <b>STEP {i + 1}</b>
-                {line}
-              </p>
-            ))}
-            <div className="actions">
-              <Link className="action" to={"/docs/" + guide}>
-                查看操作指南 →
-              </Link>
-              <Link className="action outline" to="/docs/learner">
-                查看学员指南 →
-              </Link>
-            </div>
-          </div>
-          <a
-            href={"/img/screens/" + image + ".png"}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <small>产品界面 · {name}</small>
-            <img
-              loading="lazy"
-              src={"/img/screens/" + image + ".png"}
-              alt={name + "界面，点击查看原图"}
-            />
-            <b>查看高清截图 ↗</b>
-          </a>
-        </div>
-      </div>
-    </Section>
+    <section id={id}>
+      <div className="frame">{children}</div>
+    </section>
   );
 }
 function Heading({
   label,
   title,
-  description,
+  children,
 }: {
   label: string;
   title: string;
-  description?: string;
+  children?: React.ReactNode;
 }) {
   return (
-    <header>
-      <small>{label}</small>
-      <h2>{title}</h2>
-      {description && <p>{description}</p>}
-    </header>
+    <div className="sectionHead">
+      <div>
+        <small>{label}</small>
+        <h2>{title}</h2>
+      </div>
+      {children}
+    </div>
+  );
+}
+function CopyButton({
+  value,
+  compact = false,
+}: {
+  value: string;
+  compact?: boolean;
+}) {
+  const [status, setStatus] = useState("");
+  useEffect(() => {
+    if (!status) return;
+    const t = setTimeout(() => setStatus(""), 2000);
+    return () => clearTimeout(t);
+  }, [status]);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(value);
+      setStatus("已复制");
+    } catch {
+      setStatus("请手动复制");
+    }
+  }
+  return (
+    <button
+      className="copy"
+      aria-label={status || "复制命令"}
+      aria-live="polite"
+      onClick={copy}
+    >
+      {status === "已复制" ? <Check size={16} /> : <Copy size={16} />}
+      {status || (!compact && "复制命令")}
+    </button>
+  );
+}
+function QuickStart() {
+  return (
+    <Section id="quick-start">
+      <Heading label="快速上手" title="安装、运行、体验。">
+        <div className="specs">
+          {[
+            ["2", "演示账号"],
+            ["3", "启动步骤"],
+            [":3100", "本机端口"],
+          ].map(([number, text]) => (
+            <div key={text}>
+              <b>{number}</b>
+              {text}
+            </div>
+          ))}
+        </div>
+      </Heading>
+      <div className="three">
+        {quickStart.map(([title, text, cmd], i) => (
+          <article key={title}>
+            <h3>
+              <span>0{i + 1}</span>
+              {title}
+            </h3>
+            <p>{text}</p>
+            <div className="shell">
+              <code>{cmd}</code>
+              <CopyButton value={cmd} compact />
+            </div>
+          </article>
+        ))}
+      </div>
+      <div className="guide">
+        <div>
+          <small>青禾学院 · Learnify</small>
+          <h3>从一门入职课程开始，体验完整培训流程</h3>
+          <p>先登录学员端读课件、做练习，再用管理员账号查看参与进度。</p>
+          <Link className="cta" to="/docs/start">
+            查看体验指南 <ArrowRight size={15} />
+          </Link>
+        </div>
+        <div>
+          {(
+            [
+              ["学员指南", "课程与练习", "learner", BookOpen],
+              ["培训管理", "指派与考试", "training", GraduationCap],
+              ["AI 课件", "互动教学", "courseware", BookMarked],
+              ["开发与部署", "自有服务器", "deployment", Server],
+            ] as const
+          ).map(([label, tag, path, Icon]) => {
+            return (
+              <Link key={path} to={"/docs/" + path}>
+                <Icon size={19} />
+                {label}
+                <span>{tag}</span>
+                <ArrowUpRight size={14} />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
+    </Section>
+  );
+}
+function Features() {
+  const [selected, setSelected] = useState(0);
+  const [, name, image, text, doc] = modules[selected];
+  return (
+    <Section id="features">
+      <Heading label="平台功能" title="从课程学习到考试阅卷。">
+        <p>
+          培训负责人在管理后台安排任务，学员用同一个账号学习、练习和查成绩。
+        </p>
+      </Heading>
+      <div className="showcase">
+        <div role="group" aria-label="平台功能">
+          {modules.map(([Icon, title], i) => (
+            <button
+              key={title}
+              aria-pressed={i === selected}
+              onClick={() => setSelected(i)}
+            >
+              <Icon size={20} />
+              {title}
+            </button>
+          ))}
+        </div>
+        <article>
+          <a
+            className="preview"
+            href={"/img/screens/" + image + ".png"}
+            target="_blank"
+            rel="noreferrer"
+          >
+            <img
+              src={"/img/screens/" + image + ".png"}
+              loading="lazy"
+              alt={name + "界面，点击查看大图"}
+            />
+          </a>
+          <div>
+            <h3>{name}</h3>
+            <p>{text}</p>
+            <Link to={"/docs/" + doc}>
+              查看指南 <ArrowRight size={15} />
+            </Link>
+          </div>
+        </article>
+      </div>
+    </Section>
+  );
+}
+function Demo() {
+  const [index, setIndex] = useState(0);
+  const [name, label, , command] = commands[index];
+  return (
+    <Section id="routing">
+      <Heading label="本机部署" title="选择一条部署命令。">
+        <p>
+          按需切换命令。首次体验可在终端直接运行，其余命令在 Learnify
+          仓库根目录执行。
+        </p>
+      </Heading>
+      <div className="pills" role="group" aria-label="部署命令">
+        {commands.map(([title], i) => (
+          <button
+            key={title}
+            aria-pressed={i === index}
+            onClick={() => setIndex(i)}
+          >
+            {title}
+          </button>
+        ))}
+      </div>
+      <div className="choice">
+        本机演示 · Docker Compose <b>{name}</b>
+        <strong>{label}</strong>
+      </div>
+      <div className="console">
+        <div>
+          <i />
+          终端命令
+          <CopyButton key={name} value={command} />
+        </div>
+        <pre aria-live="polite">{command}</pre>
+      </div>
+      <div className="three">
+        {commands.map(([title, tag, desc], i) => {
+          const Icon = commandIcons[i];
+          return (
+            <button
+              key={title}
+              onClick={() => {
+                setIndex(i);
+                document.querySelector("#routing")?.scrollIntoView();
+              }}
+            >
+              <Icon />
+              <strong>{title}</strong>
+              <p>{desc}</p>
+              <span>{tag} · 选择命令</span>
+            </button>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+function Scenarios() {
+  return (
+    <Section id="scenarios">
+      <Heading label="培训场景" title="安排下一次培训。">
+        <p>按培训目标选择课程、练习和考核方式。</p>
+      </Heading>
+      <div className="three">
+        {scenarios.map(([name, title, desc, a, b, c, slug]) => (
+          <article key={name}>
+            <small>{name}</small>
+            <h3>{title}</h3>
+            <p>{desc}</p>
+            <ol>
+              {[a, b, c].map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+            <Link to={"/docs/" + slug}>
+              操作指南 <ArrowRight size={14} />
+            </Link>
+          </article>
+        ))}
+      </div>
+    </Section>
   );
 }
 export default function Home() {
@@ -158,146 +343,113 @@ export default function Home() {
     app: string;
     github: string;
   };
+  useBrokenLinks().collectAnchor("hero");
   return (
     <Layout
       title="Learnify · 企业培训与在线考试系统"
-      description="青禾学院支持课程学习、岗位练习、在线考试与阅卷，可在单位自有服务器上部署。"
+      description="可自部署的开源企业培训平台，支持课程学习、练习、在线考试与阅卷。"
     >
-      <main className="home">
-        <Section className="mast gridpaper">
-          <div className="wrap">
-            <div className="intro">
-              <div>
-                <Link className="notice" to="/docs/courseware">
-                  ✨ 青禾学院支持 AI 生成互动课件，在线试学后即可发布 · 了解详情
-                  →
-                </Link>
-                <h1>
-                  <span>从一份入职手册，</span>
-                  <span>到全员在线学习、</span>练习与考试
-                </h1>
-                <p>
-                  青禾学院是可自部署的企业培训平台。把现有图文和 PDF
-                  编成分章课程，从题库选题发布专项练习，再组织限时考试、阅卷和查成绩。学员用一个账号就能完成培训，随时查看个人学习进度。课程、题库和学习记录都可以保存在自有服务器上。
-                </p>
-                <div className="actions">
-                  <a className="action" href={app + "/learn"}>
-                    <GraduationCap size={20} />
-                    进入青禾学院学员端
-                  </a>
-                  <a className="action outline" href={app + "/dashboard"}>
-                    <LayoutDashboard size={18} />
-                    进入单位管理后台
-                  </a>
-                </div>
-                <div className="more">
-                  第一次使用青禾学院？{" "}
-                  <Link to="/docs/start">本机快速体验</Link> ·{" "}
-                  <Link to="/docs/deployment">查看部署文档</Link> ·{" "}
-                  <a href={github}>在 GitHub 查看项目源码</a>
-                </div>
+      <main className="om">
+        <section id="hero">
+          <div className="frame opening">
+            <div className="pitch">
+              <Link className="pill" to="/docs/courseware">
+                <i />用 AI 将培训资料做成可试学的互动课件{" "}
+                <b>
+                  查看指南 <ArrowUpRight size={13} />
+                </b>
+              </Link>
+              <h1>
+                <span>开源</span> 企业培训平台
+              </h1>
+              <p>
+                用青禾学院组织课程、练习和在线考试，让培训资料和学习记录留在自己的服务器上。
+              </p>
+              <div className="actions">
+                <a className="cta" href={app + "/learn"}>
+                  <GraduationCap size={17} />
+                  进入学员端 <ArrowRight size={16} />
+                </a>
+                <a className="cta secondary" href={app + "/dashboard"}>
+                  <LayoutDashboard size={16} />
+                  进入管理后台
+                </a>
               </div>
-              <Workbench />
+              <div className="trust">
+                <Link to="/docs/deployment">
+                  <Server size={15} />
+                  私有部署
+                </Link>
+                <a href={github}>
+                  <PackageOpen size={15} />
+                  免费且开源
+                </a>
+                <Link to="/docs/start">
+                  <Terminal size={15} />
+                  本机体验
+                </Link>
+              </div>
             </div>
-            <div className="facts">
-              {[
-                ["分章课程", "图文、PDF 与 SCORM 互动课件"],
-                ["专项练习", "逐题作答、背题复习与答案解析"],
-                ["在线考试", "限时作答、自动保存与人工阅卷"],
-                ["私有部署", "自主管理培训资料与学员数据"],
-              ].map(([title, text]) => (
-                <div key={title}>
-                  <b>{title}</b>
-                  {text}
-                </div>
-              ))}
-            </div>
+            <TrainingBoard />
           </div>
-        </Section>
-        <Section id="products">
-          <div className="wrap">
-            <Heading
-              label="产品体系 · PRODUCTS"
-              title="一套工作台，管好课程、练习与考试"
-              description="把已有的 PDF 手册做成课程，用 Excel 题库安排练习和考试。培训负责人可以随时查看学习进度、作答记录和成绩。"
-            />
-            <div className="catalog">
-              {features.map(([name, en, desc, slug, badge], i) => (
-                <Link key={name} to={"/docs/" + slug}>
-                  <small>
-                    0{i + 1} / {en}
-                    <span>{badge}</span>
-                  </small>
-                  <h3>{name}</h3>
-                  <p>{desc}</p>
-                  <b>了解{name} →</b>
+          <div className="strip">
+            <div className="frame">
+              <Link to="/#features">
+                平台功能 <ArrowRight size={15} />
+              </Link>
+              {modules.slice(0, 6).map(([Icon, title, , , doc]) => (
+                <Link key={title} to={"/docs/" + doc}>
+                  <Icon />
+                  {title}
                 </Link>
               ))}
             </div>
           </div>
-        </Section>
+        </section>
+        <QuickStart />
+        <Features />
         <Scenarios />
-        <Section id="deployment">
-          <div className="wrap">
-            <Heading
-              label="部署方案 · DEPLOYMENT"
-              title="从本机体验到单位内网部署"
-              description="先用演示账号走一遍培训流程，再根据现有环境和团队需要选择部署方式。"
-            />
-            <div className="plans">
-              {plans.map(([name, code, items, desc, cta, path]) => (
-                <div key={name}>
-                  <small>{code}</small>
-                  <h3>{name}</h3>
-                  <p>{desc}</p>
-                  <ul>
-                    {items.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                  <Link className="action" to={"/docs/" + path}>
-                    {cta} →
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </div>
-        </Section>
-        <Section id="faq" className="gridpaper">
-          <div className="wrap">
-            <Heading label="FAQ" title="常见问题解答" />
-            {questions.map(([q, a], i) => (
-              <details key={q} open={i === 0}>
-                <summary>
-                  {q}
-                  <ChevronDown size={20} />
-                </summary>
-                <p>{a}</p>
-              </details>
+        <Demo />
+        <Section id="deploy">
+          <Heading label="部署与服务" title="选择适合团队的部署方式。">
+            <p>可以自行部署，也可按需咨询数据迁移、定制开发和维护服务。</p>
+          </Heading>
+          <div className="three">
+            {[
+              [
+                "本机体验",
+                "使用独立的演示数据库与附件卷，无需配置 AI 密钥。",
+                "start",
+              ],
+              [
+                "自行部署",
+                "使用预构建镜像，配置数据库、附件存储与单位账号。",
+                "deployment",
+              ],
+              [
+                "商业服务",
+                "评估内网部署、题库迁移、账号对接和运维需求。",
+                "services",
+              ],
+            ].map(([name, text, path]) => (
+              <Link key={name} to={"/docs/" + path}>
+                <h3>{name}</h3>
+                <p>{text}</p>了解详情 <ArrowRight size={14} />
+              </Link>
             ))}
           </div>
         </Section>
-        <Section className="final">
-          <div className="wrap">
-            <div>
-              <small>立即开始 · GET STARTED</small>
-              <h2>从一门入职课程开始，体验完整的培训流程</h2>
-              <p>
-                用演示账号阅读课件、完成练习，再进入管理后台查看学员的参与情况。整个过程都可以在本机完成。
-              </p>
-            </div>
-            <div className="actions">
-              <Link className="action" to="/docs/start">
-                本机快速体验 →
-              </Link>
-              <Link className="action outline" to="/docs/deployment">
-                查看部署文档
-              </Link>
-              <Link className="action outline" to="/docs/services">
-                咨询商业服务
-              </Link>
-            </div>
-          </div>
+        <Section id="faq">
+          <Heading label="指南与帮助" title="常见问题。" />
+          {questions.map(([q, a]) => (
+            <details key={q}>
+              <summary>
+                {q}
+                <ChevronDown size={17} />
+              </summary>
+              <p>{a}</p>
+            </details>
+          ))}
         </Section>
       </main>
     </Layout>
