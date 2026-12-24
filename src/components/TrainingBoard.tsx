@@ -8,12 +8,12 @@ import {
 } from "lucide-react";
 
 const tiles = [
-  [181, 79, BookOpen, "#202123"],
-  [463, 79, NotebookPen, "#ea734b"],
+  [181, 79, BookOpen, "#073f3d"],
+  [463, 79, NotebookPen, "#2fa865"],
   [66, 218, ListChecks, "#008d76"],
-  [578, 218, GraduationCap, "#5468ff"],
-  [164, 365, ChartColumn, "#f18112"],
-  [480, 365, FileCheck2, "#191a1b"],
+  [578, 218, GraduationCap, "#187b8a"],
+  [164, 365, ChartColumn, "#70a42c"],
+  [480, 365, FileCheck2, "#073f3d"],
 ] as const;
 const traces = [
   "M181 79L322 151L463 79",
@@ -75,8 +75,8 @@ export default function TrainingBoard() {
           <stop offset="1" stopColor="#111112" />
         </linearGradient>
         <linearGradient id="top" x2="1" y2=".5">
-          <stop stopColor="#49494a" />
-          <stop offset="1" stopColor="#202022" />
+          <stop stopColor="#295c55" />
+          <stop offset="1" stopColor="#092d2a" />
         </linearGradient>
         <filter id="shadow" x="-50%" width="200%" y="-80%" height="300%">
           <feGaussianBlur stdDeviation="8" />
@@ -87,7 +87,7 @@ export default function TrainingBoard() {
       </defs>
       <g mask="url(#edges)">
         <rect x="-135" y="-70" width="914" height="610" fill="url(#mesh)" />
-        <g fill="none" stroke="#96958f" opacity=".38">
+        <g fill="none" stroke="#76958d" opacity=".38">
           <path d="M-40 -17L181 93L322 23L463 93L684 -17M66 231L-12 270M578 231L690 287M164 378L322 457L480 378" />
           <path
             d="M-20 96L155 184M684 95L505 181M322 345V489M50 308L190 238M455 238L597 309"
@@ -112,7 +112,7 @@ export default function TrainingBoard() {
         </g>
       </g>
       {traces.map((d, i) => (
-        <g key={d} fill="none" stroke="#ff6600" strokeLinecap="round">
+        <g key={d} fill="none" stroke="#21b58a" strokeLinecap="round">
           <path d={d} strokeWidth="4" filter="url(#lit)" opacity=".35" />
           <path d={d} strokeWidth="1.4" opacity=".85" />
           <path
@@ -156,12 +156,12 @@ export default function TrainingBoard() {
               <g fill="none" strokeLinejoin="round">
                 <path
                   d={lid}
-                  stroke="#ff6600"
+                  stroke="#21b58a"
                   strokeWidth="7"
                   filter="url(#lit)"
                 />
-                <path d={lid} stroke="#ff6500" strokeWidth="3.7" />
-                <path d={lid} stroke="#ffcf8a" strokeWidth="1.2" />
+                <path d={lid} stroke="#36d6a6" strokeWidth="3.7" />
+                <path d={lid} stroke="#c7ef72" strokeWidth="1.2" />
               </g>
             )}
             {i === 0 && (
@@ -173,11 +173,11 @@ export default function TrainingBoard() {
             )}
           </g>
         ))}
-        <path d={lid} fill="url(#top)" stroke="#57575a" />
+        <path d={lid} fill="url(#top)" stroke="#40786c" />
         <path
           d={lid}
           transform="scale(.96 .95)"
-          stroke="#565658"
+          stroke="#35655d"
           strokeWidth=".6"
           fill="none"
         />
@@ -192,7 +192,7 @@ export default function TrainingBoard() {
         />
         <g transform="translate(-102 25) skewY(27)">
           <rect width="52" height="7" rx="3.5" fill="#060607" />
-          <path stroke="#ffa133" strokeWidth="1.6" d="M4 3.5h10" />
+          <path stroke="#89c836" strokeWidth="1.6" d="M4 3.5h10" />
           {[20, 26, 32, 38, 44].map((x) => (
             <circle key={x} cx={x} cy="3.5" r=".85" fill="#bbb" />
           ))}
