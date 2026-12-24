@@ -5,7 +5,9 @@
     "start": "docusaurus start --port 3300 --no-open",
     "build": "docusaurus build",
     "serve": "docusaurus serve --port 3300 --no-open",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:cloudflare": "pnpm typecheck && SITE_URL=https://learnify-website.gaoyoubo.workers.dev APP_URL=https://learnify.huabei.pro pnpm build",
+    "deploy:cloudflare": "npx --yes cf@1.4.0 deploy build"
   },
   "engines": {
     "node": ">=20"
@@ -27,5 +29,6 @@
     "@types/react": "^19",
     "prettier": "^3.10.3",
     "typescript": "~5.9.3"
-  }
+  },
+  "packageManager": "pnpm@12.5.1"
 }
