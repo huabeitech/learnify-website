@@ -366,11 +366,21 @@ export default function Home() {
                 用青禾学院组织课程、练习和在线考试，让培训资料和学习记录留在自己的服务器上。
               </p>
               <div className="actions">
-                <a className="cta" href={app + "/learn"}>
+                <a
+                  className="cta"
+                  href={app + "/learn"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <GraduationCap size={17} />
                   进入学员端 <ArrowRight size={16} />
                 </a>
-                <a className="cta secondary" href={app + "/dashboard"}>
+                <a
+                  className="cta secondary"
+                  href={app + "/dashboard"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   <LayoutDashboard size={16} />
                   进入管理后台
                 </a>

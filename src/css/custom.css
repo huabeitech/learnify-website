@@ -85,36 +85,15 @@ html[data-theme="dark"] {
 }
 .navbar__brand {
   margin-right: clamp(15px, 3vw, 42px);
-  min-width: 154px;
 }
 .navbar__logo {
-  width: 38px;
-  height: 38px;
-  margin-right: 10px;
-  background: var(--ink);
-  border-radius: 24%;
-  padding: 6px;
+  width: 128px;
+  height: 32px;
+  margin-right: 0;
 }
 .navbar__logo img {
-  filter: brightness(0) invert(1);
-}
-[data-theme="dark"] .navbar__logo img {
-  filter: brightness(0);
-}
-.navbar__title {
-  font-size: 20px;
-  letter-spacing: -0.04em;
-  line-height: 1.05;
-  font-weight: 680;
-}
-.navbar__title:after {
-  display: block;
-  content: "青禾学院";
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 450;
-  letter-spacing: 0;
-  margin-top: 2px;
+  width: 100%;
+  height: auto;
 }
 .navbar__link {
   font-size: 0.9rem;
@@ -209,7 +188,6 @@ html[data-theme="dark"] {
     gap: 15px;
   }
   .navbar__brand {
-    min-width: 120px;
     margin-right: 10px;
   }
 }
@@ -243,16 +221,8 @@ html[data-theme="dark"] {
     display: none;
   }
   .navbar__logo {
-    width: 30px;
-    height: 30px;
-    margin-right: 7px;
-    padding: 4px;
-  }
-  .navbar__title {
-    font-size: 17px;
-  }
-  .navbar__title:after {
-    display: none;
+    width: 112px;
+    height: 28px;
   }
 }
 @media (max-width: 672px) {

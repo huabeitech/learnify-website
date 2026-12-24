@@ -42,8 +42,13 @@ export default {
   themeConfig: {
     colorMode: { disableSwitch: false, defaultMode: "light" },
     navbar: {
-      title: "Learnify",
-      logo: { src: "img/logo.svg", alt: "" },
+      logo: {
+        src: "img/wordmark.svg",
+        srcDark: "img/wordmark-dark.svg",
+        alt: "青禾学院",
+        width: 128,
+        height: 32,
+      },
       items: [
         { label: "快速上手", activeBaseRegex: "^$", to: "/#quick-start" },
         { label: "功能", activeBaseRegex: "^$", to: "/#features" },
