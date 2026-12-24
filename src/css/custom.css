@@ -247,3 +247,9 @@ html[data-theme="dark"] .navbar__link.repo:hover {
     gap: 4px;
   }
 }
+
+.markdown .doc-image img {
+  display: block;
+  margin-inline: auto;
+  cursor: zoom-in;
+}

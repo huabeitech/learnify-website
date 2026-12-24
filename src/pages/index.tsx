@@ -44,12 +44,12 @@ const modules = [
     "题库管理",
     "questions",
     "从 Excel 批量导入试题，按知识点整理题目、标准答案与解析。",
-    "training",
+    "assessment",
   ],
   [
     ListChecks,
     "专项练习",
-    "learner",
+    "feedback",
     "根据岗位安排练习，学员可逐题作答或进入背题模式复习。",
     "learner",
   ],
@@ -63,7 +63,7 @@ const modules = [
   [
     FileCheck2,
     "智能阅卷",
-    "ai-exam-grading",
+    "preview",
     "按考试启用 AI 阅卷，评分依据不足时交给阅卷人复核。",
     "grading",
   ],
@@ -77,7 +77,7 @@ const modules = [
   [
     BookMarked,
     "互动课件",
-    "courseware/studio",
+    "courseware/preview",
     "用参考材料生成互动课件，在制作台内试学后再发布。需要配置 Agent。",
     "courseware",
   ],

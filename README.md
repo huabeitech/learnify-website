@@ -20,7 +20,7 @@ APP_URL=http://127.0.0.1:3100 pnpm start
 ## 内容维护
 
 - 首页文案和示例数据在 `src/content.ts`，页面与样式在 `src/pages/`。导航、页脚和站点信息在 `docusaurus.config.ts`。
-- 直接编辑 `docs/` 下的 Markdown 文件。新增 `docs/example.md` 后，侧栏自动收录，页面地址为 `/docs/example/`。普通 Markdown 用 .md，需要 React 组件时用 .mdx。
+- 直接编辑 `docs/` 下的 Markdown 文件。新增 `docs/example.md` 后，将 `example` 加入 `sidebars.ts` 的对应分组，页面地址为 `/docs/example/`。普通 Markdown 用 .md，需要 React 组件时用 .mdx。
 - 截图放在 `static/img/screens/`，文档内用 `![说明](/img/screens/example.png)` 引用。同目录文档间用 `[本机体验](start.md)` 链接。
 - 现有部署、课件、考试和服务文档由 Learnify 主仓库整理而来，之后独立维护，不会自动同步。部署示例中的版本号和命令应随服务发布核对。
 
@@ -28,12 +28,12 @@ APP_URL=http://127.0.0.1:3100 pnpm start
 
 ```md
 ---
-sidebar_position: 9
+sidebar_label: 课程指派
 ---
 
 # 课程指派
 
-在课程列表选择需要指派的课程。
+打开「课程指派 → 指派学习」，选择已上架的课程。
 ```
 
 ## 构建和发布
