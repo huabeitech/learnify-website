@@ -53,23 +53,8 @@ export default {
         { label: "快速上手", activeBaseRegex: "^$", to: "/#quick-start" },
         { label: "功能", activeBaseRegex: "^$", to: "/#features" },
         { label: "部署", activeBaseRegex: "^$", to: "/#routing" },
-        {
-          label: "更多",
-          type: "dropdown",
-          items: [
-            { label: "培训场景", activeBaseRegex: "^$", to: "/#scenarios" },
-            ...advanced,
-            { label: "商业服务", to: "/docs/services" },
-            { label: "常见问题", activeBaseRegex: "^$", to: "/#faq" },
-          ],
-        },
+        { label: "使用帮助", to: "/docs/start", activeBasePath: "/docs" },
         { label: "GitHub", href: github, position: "right", className: "repo" },
-        {
-          label: "使用文档",
-          type: "dropdown",
-          position: "right",
-          items: guides,
-        },
         {
           label: "进入学员端 ↗",
           href: app + "/learn",

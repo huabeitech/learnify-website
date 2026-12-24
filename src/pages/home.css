@@ -467,6 +467,7 @@
   line-height: 1.9;
 }
 .om .pills {
+  margin-top: clamp(24px, 3vw, 44px);
   flex-wrap: wrap;
   width: fit-content;
   gap: 6px;
@@ -672,9 +673,6 @@
   }
   #routing .three {
     grid-template-columns: 1fr 1fr;
-  }
-  .om .pills {
-    margin-top: 10px;
   }
 }
 @media (max-width: 624px) {
