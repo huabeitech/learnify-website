@@ -6,7 +6,7 @@
     "build": "docusaurus build",
     "serve": "docusaurus serve --port 3300 --no-open",
     "typecheck": "tsc --noEmit",
-    "build:cloudflare": "pnpm typecheck && SITE_URL=https://learnify-website.gaoyoubo.workers.dev APP_URL=https://learnify.huabei.pro pnpm build",
+    "build:cloudflare": "pnpm typecheck && SITE_URL=https://learnify.huabei.pro APP_URL=https://learnify-app.huabei.pro pnpm build",
     "deploy:cloudflare": "npx --yes cf@1.4.0 deploy build"
   },
   "engines": {

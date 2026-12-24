@@ -48,7 +48,7 @@ pnpm serve
 
 ### Cloudflare 生产环境
 
-[官网](https://learnify-website.gaoyoubo.workers.dev/) 由 Cloudflare Workers 托管。学员端和管理后台继续使用 `https://learnify.huabei.pro`。
+[官网](https://learnify.huabei.pro/) 由 Cloudflare Workers 托管。[学员端](https://learnify-app.huabei.pro/learn)和[管理后台](https://learnify-app.huabei.pro/dashboard)使用独立的业务域名。
 
 在 Workers Builds 中连接 `huabeitech/learnify-website`，生产分支为 `main`，根目录为 `/`。构建命令为 `pnpm run build:cloudflare`，部署命令为 `pnpm run deploy:cloudflare`，关闭其他分支的预览构建。完成连接后，推送到 `main` 会触发发布。可在 Cloudflare 的 `learnify-website` 构建记录中按提交号核对结果。
 
