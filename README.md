@@ -45,3 +45,17 @@ pnpm serve
 ```
 
 将两个示例地址替换为官网和业务应用的实际根地址。环境变量在构建时生效。构建会检查站内链接和锚点。将 `build/` 目录内容发布到静态站点根目录，支持目录下的 index.html 和自定义 404.html。官网与业务应用共用域名时，需由网关将业务路由、接口和 Next.js 资源转发到原应用。
+
+### Cloudflare 生产环境
+
+[官网](https://learnify-website.gaoyoubo.workers.dev/) 由 Cloudflare Workers 托管。学员端和管理后台继续使用 `https://learnify.huabei.pro`。
+
+在 Workers Builds 中连接 `huabeitech/learnify-website`，生产分支为 `main`，根目录为 `/`。构建命令为 `pnpm run build:cloudflare`，部署命令为 `pnpm run deploy:cloudflare`，关闭其他分支的预览构建。完成连接后，推送到 `main` 会触发发布。可在 Cloudflare 的 `learnify-website` 构建记录中按提交号核对结果。
+
+本地可用 Node.js 24 和 package.json 指定的 pnpm 版本预检生产构建。以下命令不会发布。
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run build:cloudflare
+pnpm run deploy:cloudflare --dry-run
+```
