@@ -12,7 +12,6 @@ import {
   GraduationCap,
   ChartColumn,
   FileCheck2,
-  LayoutDashboard,
   PackageOpen,
   Server,
   Terminal,
@@ -339,8 +338,7 @@ function Scenarios() {
   );
 }
 export default function Home() {
-  const { app, github } = useDocusaurusContext().siteConfig.customFields as {
-    app: string;
+  const { github } = useDocusaurusContext().siteConfig.customFields as {
     github: string;
   };
   useBrokenLinks().collectAnchor("hero");
@@ -366,24 +364,12 @@ export default function Home() {
                 用青禾学院组织课程、练习和在线考试，让培训资料和学习记录留在自己的服务器上。
               </p>
               <div className="actions">
-                <a
-                  className="cta"
-                  href={app + "/learn"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <GraduationCap size={17} />
-                  进入学员端 <ArrowRight size={16} />
-                </a>
-                <a
-                  className="cta secondary"
-                  href={app + "/dashboard"}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <LayoutDashboard size={16} />
-                  进入管理后台
-                </a>
+                <Link className="cta" to="/apply">
+                  免费试用 <ArrowRight size={16} />
+                </Link>
+                <Link className="cta secondary" to="/docs/deployment">
+                  <Server size={16} /> 自行部署
+                </Link>
               </div>
               <div className="trust">
                 <Link to="/docs/deployment">
