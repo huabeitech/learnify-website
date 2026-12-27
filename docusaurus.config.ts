@@ -56,8 +56,13 @@ export default {
         { label: "使用帮助", to: "/docs/start", activeBasePath: "/docs" },
         { label: "GitHub", href: github, position: "right", className: "repo" },
         {
-          label: "进入学员端 ↗",
-          href: app + "/learn",
+          label: "登录",
+          href: app + "/login",
+          position: "right",
+        },
+        {
+          label: "免费试用",
+          to: "/apply",
           position: "right",
           className: "access",
         },
