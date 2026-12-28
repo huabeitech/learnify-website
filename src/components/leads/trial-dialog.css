@@ -1,0 +1,72 @@
+html:has(.trial-dialog[open]) {
+  overflow: hidden;
+}
+.trial-dialog {
+  width: min(600px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  box-shadow: 0 20px 80px #001c1933;
+  overscroll-behavior: contain;
+}
+.trial-dialog::backdrop {
+  background: rgb(12 27 24 / 52%);
+}
+.trial-panel {
+  padding: 24px 30px;
+}
+.trial-close {
+  float: right;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -7px -12px 0 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--ifm-background-surface-color);
+  color: inherit;
+  cursor: pointer;
+}
+.trial-close:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+.trial-panel .trial-page {
+  width: 100%;
+  margin: 0;
+}
+.trial-panel h2 {
+  font-size: 24px;
+  margin: 0 0 6px;
+}
+.trial-panel p {
+  font-size: 14px;
+  margin-bottom: 14px;
+}
+.trial-panel .trial-page form {
+  margin-top: 0;
+  gap: 12px;
+}
+.trial-panel textarea {
+  height: 74px;
+  resize: vertical;
+}
+.trial-panel .consent {
+  margin-block: -8px;
+}
+@media (max-width: 600px) {
+  .trial-panel {
+    padding: 20px 16px;
+  }
+  .trial-close {
+    margin-right: -8px;
+  }
+  .trial-panel .trial-page .pair {
+    gap: 12px;
+  }
+}
