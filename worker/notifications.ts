@@ -98,6 +98,7 @@ async function sendSMTP(message: ReturnType<typeof compose>, env: Env) {
     host: "smtp.purelymail.com",
     port: 465,
     secure: true,
+    authType: "plain",
     credentials: {
       username: message.from.email,
       password: env.LEAD_SMTP_PASSWORD,
@@ -146,7 +147,20 @@ export async function deliver(
   } catch (error) {
     const delay = retryMinutes[claim.attempts - 1];
     const code =
-      error instanceof Error ? error.message.match(/\bE_[A-Z_]+\b/)?.[0] : null;
+      error instanceof Error
+        ? (error.message.match(/\bE_[A-Z_]+\b/)?.[0] ??
+          (/proxy request failed|disallowed address/i.test(error.message)
+            ? "E_SMTP_CONNECT"
+            : /timeout/i.test(error.message)
+              ? "E_SMTP_TIMEOUT"
+              : /requires authentication|supported auth method/i.test(
+                    error.message,
+                  )
+                ? "E_SMTP_AUTH"
+                : error.message
+                    .match(/\b[45]\d\d [45]\.\d+\.\d+\b/)?.[0]
+                    ?.replace(/[ .]/g, "_")))
+        : null;
     await db
       .prepare(
         `UPDATE lead_notifications SET status=?,nextAttempt=?,lastError=?
