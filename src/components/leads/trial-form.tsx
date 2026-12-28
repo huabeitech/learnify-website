@@ -15,8 +15,6 @@ import { ContactFields } from "./contact";
 import "../../pages/apply.css";
 
 export default function TrialForm({ modal = false }: { modal?: boolean }) {
-  const Heading = modal ? "h2" : "h1";
-  const Container = modal ? "div" : "main";
   const { app, turnstileSiteKey } = useDocusaurusContext().siteConfig
     .customFields as { app: string; turnstileSiteKey: string };
   const form = useForm<Contact>({ resolver: zodResolver(contactSchema) });
@@ -63,20 +61,20 @@ export default function TrialForm({ modal = false }: { modal?: boolean }) {
     }
   }
   return (
-    <Container className="trial-page">
+    <div className="trial-page">
       {done ? (
         <section role="status">
           <CheckCircle2 size={44} />
-          <Heading>试用申请已提交</Heading>
+          <h2>试用申请已提交</h2>
           <p>工作人员将尽快与您联系，确认使用需求并协助开通试用组织。</p>
           <Link to="/docs/training">查看培训管理指南</Link>　
           {!modal && <Link to="/">返回首页</Link>}
         </section>
       ) : (
         <>
-          <Heading>申请免费试用</Heading>
+          <h2>{modal ? "申请免费试用" : "申请信息"}</h2>
           <p>
-            开通后免费体验 14 天，最多支持 10 人使用。已有账号？
+            {modal && "开通后免费体验 14 天，最多支持 10 人使用。"}已有账号？
             <a href={app + "/login"}>登录</a>
           </p>
           <form method="post" onSubmit={form.handleSubmit(send)}>
@@ -118,6 +116,6 @@ export default function TrialForm({ modal = false }: { modal?: boolean }) {
           </form>
         </>
       )}
-    </Container>
+    </div>
   );
 }
