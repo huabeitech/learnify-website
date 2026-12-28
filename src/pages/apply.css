@@ -12,7 +12,7 @@
   color: var(--ifm-color-emphasis-700);
 }
 .trial-page form,
-.trial-page form > div,
+.trial-page .pair,
 .trial-page label {
   display: grid;
   gap: 18px;
@@ -20,7 +20,7 @@
 .trial-page form {
   margin-top: 30px;
 }
-.trial-page form > div {
+.trial-page .pair {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .trial-page label {
@@ -68,7 +68,18 @@
   color: var(--ifm-color-danger-dark);
 }
 @media (max-width: 600px) {
-  .trial-page form > div {
+  .trial-page .pair {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+.trial-page .consent {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.trial-page .consent input {
+  width: 18px;
+  height: 18px;
+  min-height: auto;
+  accent-color: var(--green);
 }

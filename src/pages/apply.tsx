@@ -1,31 +1,49 @@
+import { attribution } from "../components/leads/attribution";
 import Layout from "@theme/Layout";
 import Link from "@docusaurus/Link";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, useEffect } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  contactSchema,
+  privacyVersion,
+  type Contact,
+} from "../../shared/leads";
+import { ContactFields } from "../components/leads/contact";
 import "./apply.css";
 
 export default function Apply() {
-  const { app } = useDocusaurusContext().siteConfig.customFields as {
-    app: string;
-  };
+  const { app, turnstileSiteKey } = useDocusaurusContext().siteConfig
+    .customFields as { app: string; turnstileSiteKey: string };
+  const form = useForm<Contact>({ resolver: zodResolver(contactSchema) });
   const [done, setDone] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function send(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    if (busy) return;
-    const data: Record<string, string> = {};
-    new FormData(e.currentTarget).forEach((v, k) => {
-      data[k] = String(v);
-    });
-    setBusy(true);
+  const [token, setToken] = useState("");
+  const widget = useRef<TurnstileInstance>(null);
+  const requestId = useRef("");
+  const busy = form.formState.isSubmitting;
+  useEffect(() => {
+    if (location.origin === "http://127.0.0.1:8790") setToken("local-test");
+  }, []);
+  async function send(values: Contact, event?: React.BaseSyntheticEvent) {
     setError("");
     try {
-      const response = await fetch(app + "/api/v1/public/trial-applications", {
+      requestId.current ||= crypto.randomUUID();
+      const response = await fetch("/api/leads", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        signal: AbortSignal.timeout(15000),
+        body: JSON.stringify({
+          ...values,
+          requestId: requestId.current,
+          privacyAccepted: new FormData(event?.target).get("privacy") === "on",
+          privacyVersion,
+          turnstileToken: token,
+          ...attribution(),
+        }),
       });
       const result = await response.json();
       if (!response.ok || result.code !== 0) {
@@ -37,7 +55,10 @@ export default function Apply() {
     } catch {
       setError("暂时无法提交，请检查网络后重试。");
     } finally {
-      setBusy(false);
+      if (widget.current) {
+        setToken("");
+        widget.current.reset();
+      }
     }
   }
   return (
@@ -47,9 +68,7 @@ export default function Apply() {
           <section role="status">
             <CheckCircle2 size={44} />
             <h1>试用申请已提交</h1>
-            <p>
-              我们会尽快审核并与您联系。通过后，请留意激活邮件或平台提供的激活链接。
-            </p>
+            <p>工作人员将尽快与您联系，确认使用需求并协助开通试用组织。</p>
             <Link to="/docs/training">查看培训管理指南</Link>　
             <Link to="/">返回首页</Link>
           </section>
@@ -57,84 +76,43 @@ export default function Apply() {
           <>
             <h1>申请免费试用</h1>
             <p>
-              审核通过后即可获得独立的组织空间，免费体验 14 天。已有账号？
+              开通后免费体验 14 天，最多支持 10 人使用。已有账号？
               <a href={app + "/login"}>登录</a>
             </p>
-            <form onSubmit={send}>
-              <label>
-                组织名称
-                <input
-                  name="name"
-                  required
-                  maxLength={128}
-                  placeholder="企业、学校或机构全称"
-                />
-              </label>
-              <div>
-                <label>
-                  联系人姓名
-                  <input
-                    autoComplete="name"
-                    name="contact"
-                    required
-                    maxLength={64}
-                  />
-                </label>
-                <label>
-                  手机号码
-                  <input
-                    type="tel"
-                    autoComplete="tel"
-                    name="phone"
-                    pattern="[+]?[0-9]{7,15}"
-                    required
-                    maxLength={16}
-                  />
-                </label>
-              </div>
-              <div>
-                <label>
-                  工作邮箱
-                  <input
-                    type="email"
-                    autoComplete="email"
-                    name="email"
-                    required
-                    maxLength={128}
-                    placeholder="用于接收激活邮件和登录"
-                  />
-                </label>
-                <label>
-                  预计使用人数（选填）
-                  <select name="size">
-                    <option value="">请选择</option>
-                    {[
-                      "10 人以内",
-                      "11–50 人",
-                      "51–100 人",
-                      "101–500 人",
-                      "501–1000 人",
-                      "1000 人以上",
-                    ].map((x) => (
-                      <option key={x}>{x}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              <label>
-                需求描述（选填）
-                <textarea
-                  name="description"
-                  maxLength={1000}
-                  rows={3}
-                  placeholder="您希望解决什么培训或考试问题？"
-                />
-              </label>
+            <form method="post" onSubmit={form.handleSubmit(send)}>
+              <ContactFields form={form} />
               <small>
-                您提交的信息将用于审核试用申请、联系您及开通账号。请勿提交密码或敏感业务资料。
+                提交的信息将用于联系您及开通试用。请勿提交密码或敏感业务资料。
               </small>
+              <label className="consent">
+                <input type="checkbox" name="privacy" required />
+                <span>
+                  我已阅读并同意
+                  <a href="/privacy/" target="_blank" rel="noopener">
+                    《隐私说明》
+                  </a>
+                </span>
+              </label>
+              {turnstileSiteKey && token !== "local-test" ? (
+                <Turnstile
+                  ref={widget}
+                  siteKey={turnstileSiteKey}
+                  options={{ action: "trial_apply", size: "flexible" }}
+                  onSuccess={(v) => {
+                    setToken(v);
+                    setError("");
+                  }}
+                  onExpire={() => setToken("")}
+                  onError={() => {
+                    setToken("");
+                    setError("人机验证失败，请刷新重试");
+                  }}
+                />
+              ) : (
+                !token && <small>申请服务暂未配置，请稍后再试。</small>
+              )}
               {error && <span role="alert">{error}</span>}
-              <button disabled={busy}>
+              <button disabled={busy || !token}>
                 {busy ? "正在提交…" : "提交试用申请"}
               </button>
             </form>

@@ -28,12 +28,18 @@ export default {
   onBrokenLinks: "throw",
   onBrokenAnchors: "throw",
   markdown: { format: "detect", hooks: { onBrokenMarkdownLinks: "throw" } },
-  customFields: { app, github },
+  customFields: {
+    app,
+    github,
+    privacyEmail: process.env.PRIVACY_EMAIL || "",
+    turnstileSiteKey: process.env.TURNSTILE_SITE_KEY || "",
+  },
   presets: [
     [
       "classic",
       {
         blog: false,
+        sitemap: { ignorePatterns: ["**/admin", "**/admin/"] },
         docs: { sidebarPath: "./sidebars.ts", showLastUpdateTime: false },
         theme: { customCss: "./src/css/custom.css" },
       },

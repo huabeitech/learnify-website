@@ -6,28 +6,42 @@
     "build": "docusaurus build",
     "serve": "docusaurus serve --port 3300 --no-open",
     "typecheck": "tsc --noEmit",
-    "build:cloudflare": "pnpm typecheck && SITE_URL=https://learnify.huabei.pro APP_URL=https://learnify-app.huabei.pro pnpm build",
-    "deploy:cloudflare": "npx --yes cf@1.4.0 deploy build"
+    "build:cloudflare": "pnpm typecheck && SITE_URL=https://learnify.huabei.pro APP_URL=https://learnify-app.huabei.pro pnpm build && node --experimental-strip-types scripts/bundle.mts",
+    "deploy:cloudflare": "node scripts/deploy.mjs",
+    "test": "tsx --test tests/*.test.mts",
+    "dev:leads": "tsx scripts/local.mts"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.18"
   },
   "dependencies": {
     "@docusaurus/core": "3.10.2",
     "@docusaurus/preset-classic": "3.10.2",
+    "@hookform/resolvers": "^7.0.29",
+    "@marsidev/react-turnstile": "^1.7.0",
     "@mdx-js/react": "^3.1.0",
+    "hono": "^5.0.6",
+    "jose": "^6.3.1",
     "lucide-react": "^0.562.0",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "react-hook-form": "^7.94.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@cloudflare/build-output-utils": "^1.0.5",
+    "@cloudflare/workers-types": "^5.20261223.1",
     "@docusaurus/module-type-aliases": "3.10.2",
     "@docusaurus/theme-classic": "3.10.2",
     "@docusaurus/tsconfig": "3.10.2",
     "@docusaurus/types": "3.10.2",
     "@types/node": "^22.20.8",
     "@types/react": "^19",
+    "cf": "1.4.0",
+    "esbuild": "^0.28.2",
+    "miniflare": "^4.20260730.0",
     "prettier": "^3.10.3",
+    "tsx": "^4.23.16",
     "typescript": "~5.9.3"
   },
   "packageManager": "pnpm@12.5.1"
