@@ -1,4 +1,5 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, triggers } from "cf/config";
+const recipient = process.env.LEAD_NOTIFY_TO?.trim();
 export const worker = {
   name: "learnify-website",
   compatibilityDate: "2026-12-17",
@@ -10,7 +11,14 @@ export const worker = {
     runWorkerFirst: ["/api/*", "/admin", "/admin/*"],
     notFoundHandling: "404-page" as const,
   },
+  triggers: [triggers.scheduled({ schedule: "*/5 * * * *" })],
   env: {
+    ...(recipient
+      ? {
+          MAIL: bindings.sendEmail({ destinationAddress: recipient }),
+          LEAD_NOTIFY_TO: bindings.text(recipient),
+        }
+      : {}),
     DB: bindings.d1({ name: "learnify-leads" }),
     ASSETS: bindings.assets(),
     SITE_ORIGIN: bindings.text("https://learnify.huabei.pro"),

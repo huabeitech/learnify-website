@@ -37,6 +37,7 @@ await writeWorkerConfig({
 });
 const { writeFile } = await import("node:fs/promises");
 const ready =
+  process.env.LEAD_NOTIFY_TO?.trim() &&
   process.env.TURNSTILE_SITE_KEY?.trim() &&
   /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(process.env.PRIVACY_EMAIL || "");
 await writeFile(".cloudflare/output/lead-config", ready ? "ready" : "missing");

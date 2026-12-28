@@ -1,3 +1,4 @@
+import { deliver, retryDue } from "./notifications";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { bodyLimit } from "hono/body-limit";
@@ -44,7 +45,8 @@ export function createApp(auth = identity, validate = verify) {
     const data = publicForm.parse(await c.req.json());
     if (!(await validate(data.turnstileToken, c.env)))
       return c.json(fail(400, "请重新完成人机验证"), 400);
-    await create(c.env.DB, data, "系统");
+    await create(c.env.DB, data, "系统", c.env.LEAD_NOTIFY_TO);
+    if (c.env.MAIL) c.executionCtx.waitUntil(deliver(c.env, data.requestId));
     return c.json(ok(), 201);
   });
   const protect = async (request: Request, env: Env) => {
@@ -116,4 +118,10 @@ export function createApp(auth = identity, validate = verify) {
   });
   return app;
 }
-export default createApp();
+const app = createApp();
+export default {
+  fetch: app.fetch,
+  async scheduled(_event: unknown, env: Env) {
+    await retryDue(env);
+  },
+};

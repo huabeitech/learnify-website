@@ -38,17 +38,21 @@ const mf = new Miniflare({
   ],
 });
 const db = await mf.getD1Database("DB");
-if (
-  !(await db
-    .prepare("SELECT name FROM sqlite_master WHERE name='leads'")
-    .first())
-) {
-  const sql = await readFile("migrations/0001_leads.sql", "utf8");
+for (const [table, file] of [
+  ["leads", "0001_leads.sql"],
+  ["lead_notifications", "0002_notifications.sql"],
+]) {
+  const exists = await db
+    .prepare("SELECT name FROM sqlite_master WHERE type='table' AND name=?")
+    .bind(table)
+    .first();
+  if (exists) continue;
+  const sql = await readFile("migrations/" + file, "utf8");
   await db.batch(
     sql
       .split(";")
-      .filter((s) => s.trim())
-      .map((s) => db.prepare(s)),
+      .filter((statement) => statement.trim())
+      .map((statement) => db.prepare(statement)),
   );
 }
 console.log("Local test identities only:", String(await mf.ready));

@@ -1,7 +1,13 @@
 import { createRemoteJWKSet, jwtVerify } from "jose";
-import type { D1Database, RateLimit } from "@cloudflare/workers-types";
+import type {
+  D1Database,
+  RateLimit,
+  SendEmail,
+} from "@cloudflare/workers-types";
 export interface Env {
   DB: D1Database;
+  MAIL: SendEmail;
+  LEAD_NOTIFY_TO: string;
   LIMITER: RateLimit;
   ASSETS: { fetch(request: Request): Promise<Response> };
   SITE_ORIGIN: string;
