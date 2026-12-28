@@ -59,6 +59,7 @@ export default {
         { label: "快速上手", activeBaseRegex: "^$", to: "/#quick-start" },
         { label: "功能", activeBaseRegex: "^$", to: "/#features" },
         { label: "部署", activeBaseRegex: "^$", to: "/#routing" },
+        { label: "版本对比", to: "/pricing" },
         { label: "使用帮助", to: "/docs/start", activeBasePath: "/docs" },
         { label: "GitHub", href: github, position: "right", className: "repo" },
         {
@@ -95,6 +96,7 @@ export default {
           items: [
             { label: "GitHub", href: github },
             { label: "问题反馈", href: github + "/issues" },
+            { label: "版本对比", to: "/pricing" },
             { label: "商业服务", to: "/docs/services" },
           ],
         },
