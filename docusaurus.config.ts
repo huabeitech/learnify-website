@@ -65,6 +65,7 @@ export default {
           label: "登录",
           href: app + "/login",
           position: "right",
+          className: "login",
         },
         {
           label: "免费试用",
