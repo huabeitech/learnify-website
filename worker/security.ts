@@ -6,7 +6,7 @@ import type {
 } from "@cloudflare/workers-types";
 export interface Env {
   DB: D1Database;
-  MAIL: SendEmail;
+  LEAD_SMTP_PASSWORD?: string;
   LEAD_NOTIFY_TO: string;
   LIMITER: RateLimit;
   ASSETS: { fetch(request: Request): Promise<Response> };

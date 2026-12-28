@@ -52,13 +52,28 @@ function compose(n: Notification, site: string) {
     ...fields.map(([label, value]) => label + "：" + value),
     "查看客户详情 " + link,
   ].join("\n");
-  const html = `<div style="max-width:580px;margin:auto;font:16px/1.7 sans-serif;color:#102d2b">
- <p style="color:#137650">青禾学院 · 客户线索</p><h2>${title}</h2>
- <table style="width:100%;text-align:left">${fields.map(([label, value]) => `<tr><th style="width:92px;vertical-align:top">${label}</th><td style="overflow-wrap:anywhere">${escape(value)}</td></tr>`).join("")}</table>
- <p><a style="display:inline-block;background:#137650;color:white;padding:10px 20px;border-radius:8px;text-decoration:none" href="${escape(link)}">查看客户详情</a></p>
- <small>客户填写的内容未经核实，请在后台跟进。此邮件由青禾学院自动发送。</small></div>`;
+  const html = `<!doctype html><html lang="zh-CN"><body style="margin:0;background:#f2f6f3;color:#16322c;font:15px/1.6 Arial,sans-serif">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#fff;border:1px solid #dce9e1;border-radius:12px">
+<tr><td style="padding:24px;background:#115740;color:#fff;border-radius:11px 11px 0 0">
+<div style="font-size:13px">青禾学院 · 客户线索</div><h1 style="font-size:23px;margin:8px 0 0">${title}</h1>
+</td></tr><tr><td style="padding:24px">
+<h2 style="margin:0 0 12px;font-size:20px;overflow-wrap:anywhere">${escape(n.name)}</h2>
+<table width="100%" cellspacing="0" cellpadding="0" style="font-size:14px">
+${fields
+  .slice(1, -1)
+  .map(
+    ([label, value]) =>
+      `<tr><th scope="row" align="left" valign="top" style="width:80px;padding:8px 12px 8px 0;border-bottom:1px solid #e5eee8;color:#425e50;font-weight:normal">${label}</th><td style="padding:8px 0;border-bottom:1px solid #e5eee8;overflow-wrap:anywhere">${escape(value)}</td></tr>`,
+  )
+  .join("")}
+</table>
+<div style="margin:20px 0;padding:14px 16px;background:#f2f6f3;border-radius:8px"><strong>需求摘要</strong><div style="white-space:pre-wrap;overflow-wrap:anywhere">${escape(fields.at(-1)![1])}</div></div>
+<a href="${escape(link)}" style="display:inline-block;background:#115740;color:#fff;padding:11px 20px;border-radius:6px;text-decoration:none;font-weight:bold">查看客户详情</a>
+</td></tr><tr><td style="padding:16px 24px;border-top:1px solid #e5eee8;font-size:12px;color:#425e50">此邮件由青禾学院自动发送。客户资料未经核实，查看详情需登录运营后台。</td></tr>
+</table></td></tr></table></body></html>`;
   return {
-    from: { name: "青禾学院", email: "notify@learnify.huabei.pro" },
+    from: { name: "青禾学院", email: "support@huabei.pro" },
     to: n.recipient,
     subject:
       "【青禾学院】" +
@@ -70,9 +85,42 @@ function compose(n: Notification, site: string) {
   };
 }
 
+type SendNotification = (
+  message: ReturnType<typeof compose>,
+  env: Env,
+) => Promise<string>;
+
+async function sendSMTP(message: ReturnType<typeof compose>, env: Env) {
+  if (!env.LEAD_SMTP_PASSWORD) throw Error("E_SMTP_CONFIG");
+  const { WorkerMailer, LogLevel } = await import("@workermailer/smtp");
+  const messageId = `<${crypto.randomUUID()}@huabei.pro>`;
+  const mailer = await WorkerMailer.connect({
+    host: "smtp.purelymail.com",
+    port: 465,
+    secure: true,
+    credentials: {
+      username: message.from.email,
+      password: env.LEAD_SMTP_PASSWORD,
+    },
+    logLevel: LogLevel.NONE,
+    socketTimeoutMs: 10_000,
+    responseTimeoutMs: 15_000,
+  });
+  try {
+    await mailer.send({ ...message, headers: { "Message-ID": messageId } });
+  } finally {
+    await mailer.close().catch(() => {});
+  }
+  return messageId;
+}
+
 // A conditional claim fences concurrent submit/cron deliveries. Recover an abandoned
 // claim after ten minutes. The attempt number also fences stale completions.
-export async function deliver(env: Env, id: string) {
+export async function deliver(
+  env: Env,
+  id: string,
+  send: SendNotification = sendSMTP,
+) {
   const db = env.DB,
     now = Date.now();
   const claim = await db
@@ -94,8 +142,7 @@ export async function deliver(env: Env, id: string) {
   let messageId: string;
   try {
     if (n.recipient !== env.LEAD_NOTIFY_TO) throw Error("Recipient changed");
-    const result = await env.MAIL.send(compose(n, env.SITE_ORIGIN));
-    messageId = result.messageId;
+    messageId = await send(compose(n, env.SITE_ORIGIN), env);
   } catch (error) {
     const delay = retryMinutes[claim.attempts - 1];
     const code =
@@ -129,7 +176,7 @@ export async function deliver(env: Env, id: string) {
     .bind(Date.now(), messageId, id, claim.attempts)
     .run();
 }
-export async function retryDue(env: Env) {
+export async function retryDue(env: Env, send: SendNotification = sendSMTP) {
   const now = Date.now();
   await env.DB.prepare(
     "UPDATE lead_notifications SET status='failed',lastError='DELIVERY_UNKNOWN' WHERE status='sending' AND nextAttempt<=? AND attempts>?",
@@ -141,5 +188,5 @@ export async function retryDue(env: Env) {
   )
     .bind(now)
     .all<{ requestId: string }>();
-  for (const row of pending.results) await deliver(env, row.requestId);
+  for (const row of pending.results) await deliver(env, row.requestId, send);
 }
