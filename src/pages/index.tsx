@@ -368,7 +368,7 @@ export default function Home() {
                   免费试用 <ArrowRight size={16} />
                 </Link>
                 <Link className="cta secondary" to="/docs/deployment">
-                  <Server size={16} /> 自行部署
+                  <Server size={16} /> 私有部署
                 </Link>
               </div>
               <div className="trust">
@@ -408,7 +408,7 @@ export default function Home() {
         <Demo />
         <Section id="deploy">
           <Heading label="部署与服务" title="选择适合团队的部署方式。">
-            <p>可以自行部署，也可按需咨询数据迁移、定制开发和维护服务。</p>
+            <p>支持私有部署，也可按需咨询数据迁移、定制开发和维护服务。</p>
           </Heading>
           <div className="three">
             {[
@@ -418,7 +418,7 @@ export default function Home() {
                 "start",
               ],
               [
-                "自行部署",
+                "私有部署",
                 "使用预构建镜像，配置数据库、附件存储与组织账号。",
                 "deployment",
               ],
