@@ -1,3 +1,4 @@
+import { renderEmail } from "./email";
 import type { Env } from "./security";
 
 type Notification = {
@@ -17,61 +18,12 @@ const minute = 60_000;
 const retryMinutes = [5, 30, 120];
 const due = "status IN ('pending','sending') AND nextAttempt<=?";
 
-function escape(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 function compose(n: Notification, site: string) {
   const title = n.repeated ? "客户再次申请试用" : "收到新的试用申请";
-  const link = site + "/admin/?lead=" + encodeURIComponent(n.leadId);
-  const fields = [
-    ["组织名称", n.name],
-    ["联系人", n.contact],
-    [
-      "手机号码",
-      n.phone.slice(0, n.phone.length < 9 ? 1 : 3) + "****" + n.phone.slice(-4),
-    ],
-    ["工作邮箱", n.email[0] + "***@" + n.email.split("@").pop()],
-    ["预计人数", n.size || "未填写"],
-    ["来源", n.source],
-    [
-      "提交时间",
-      new Date(n.createdAt + 8 * 3600000)
-        .toISOString()
-        .slice(0, 16)
-        .replace("T", " ") + "（北京时间）",
-    ],
-    ["需求摘要", n.description.trim().slice(0, 300) || "未填写"],
-  ];
-  const text = [
-    title,
-    ...fields.map(([label, value]) => label + "：" + value),
-    "查看客户详情 " + link,
-  ].join("\n");
-  const html = `<!doctype html><html lang="zh-CN"><body style="margin:0;background:#f2f6f3;color:#16322c;font:15px/1.6 Arial,sans-serif">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td align="center" style="padding:24px 12px">
-<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;background:#fff;border:1px solid #dce9e1;border-radius:12px">
-<tr><td style="padding:24px;background:#115740;color:#fff;border-radius:11px 11px 0 0">
-<div style="font-size:13px">青禾学院 · 客户线索</div><h1 style="font-size:23px;margin:8px 0 0">${title}</h1>
-</td></tr><tr><td style="padding:24px">
-<h2 style="margin:0 0 12px;font-size:20px;overflow-wrap:anywhere">${escape(n.name)}</h2>
-<table width="100%" cellspacing="0" cellpadding="0" style="font-size:14px">
-${fields
-  .slice(1, -1)
-  .map(
-    ([label, value]) =>
-      `<tr><th scope="row" align="left" valign="top" style="width:80px;padding:8px 12px 8px 0;border-bottom:1px solid #e5eee8;color:#425e50;font-weight:normal">${label}</th><td style="padding:8px 0;border-bottom:1px solid #e5eee8;overflow-wrap:anywhere">${escape(value)}</td></tr>`,
-  )
-  .join("")}
-</table>
-<div style="margin:20px 0;padding:14px 16px;background:#f2f6f3;border-radius:8px"><strong>需求摘要</strong><div style="white-space:pre-wrap;overflow-wrap:anywhere">${escape(fields.at(-1)![1])}</div></div>
-<a href="${escape(link)}" style="display:inline-block;background:#115740;color:#fff;padding:11px 20px;border-radius:6px;text-decoration:none;font-weight:bold">查看客户详情</a>
-</td></tr><tr><td style="padding:16px 24px;border-top:1px solid #e5eee8;font-size:12px;color:#425e50">此邮件由青禾学院自动发送。客户资料未经核实，查看详情需登录运营后台。</td></tr>
-</table></td></tr></table></body></html>`;
+  const time = new Date(n.createdAt + 8 * 3600000)
+    .toISOString()
+    .slice(0, 16)
+    .replace("T", " ");
   return {
     from: { name: "青禾学院", email: "support@huabei.pro" },
     to: n.recipient,
@@ -79,9 +31,31 @@ ${fields
       "【青禾学院】" +
       title +
       " · " +
-      n.name.replace(/[\r\n\u0000-\u001f\u007f]+/g, " ").slice(0, 64),
-    text,
-    html,
+      n.name.replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 64),
+    ...renderEmail({
+      title: n.name + (n.repeated ? "再次申请试用" : "申请试用"),
+      intro: n.source + "　·　" + time + "（北京时间）",
+      highlight: {
+        label: "客户需求",
+        value: n.description.trim().slice(0, 300) || "未填写",
+      },
+      fields: [
+        ["联系人", n.contact],
+        ["预计人数", n.size || "未填写"],
+        [
+          "手机号",
+          n.phone.slice(0, n.phone.length < 9 ? 1 : 3) +
+            "****" +
+            n.phone.slice(-4),
+        ],
+        ["工作邮箱", n.email[0] + "***@" + n.email.split("@").pop()],
+      ],
+      action: {
+        label: "查看客户详情",
+        url: site + "/admin/?lead=" + encodeURIComponent(n.leadId),
+      },
+      note: "查看完整联系方式需登录运营后台。",
+    }),
   };
 }
 
