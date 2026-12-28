@@ -38,6 +38,7 @@ export async function create(
   db: DB,
   data: z.infer<typeof publicForm> | z.infer<typeof manualForm>,
   operator: string,
+  recipient?: string,
 ) {
   const now = Date.now(),
     id = crypto.randomUUID(),
@@ -75,7 +76,7 @@ export async function create(
       now,
       requestId,
     );
-  const [created] = await db.batch([
+  const statements = [
     insert,
     db
       .prepare(
@@ -113,7 +114,20 @@ export async function create(
         now,
         requestId,
       ),
-  ]);
+  ];
+  // The preceding activity insert changes one row only for a fresh submission.
+  if (!manual && recipient) {
+    statements.push(
+      db
+        .prepare(
+          `INSERT INTO lead_notifications(requestId,leadId,recipient,repeated,createdAt,nextAttempt)
+     SELECT requestId,leadId,?,leadId<>?,createdAt,createdAt FROM lead_submissions
+     WHERE requestId=? AND changes()=1`,
+        )
+        .bind(recipient, id, requestId),
+    );
+  }
+  const [created] = await db.batch(statements);
   if (manual && !created.meta.changes)
     conflict("同一组织和邮箱已有客户，请搜索后跟进");
   return manual ? id : null;

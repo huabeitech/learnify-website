@@ -45,6 +45,14 @@ export default function Admin() {
   const [busy, pending] = useState(true);
   const search = useRef<HTMLInputElement>(null);
   useEffect(() => {
+    const target = new URLSearchParams(location.search).get("lead");
+    if (
+      target &&
+      /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(target)
+    ) {
+      open(target);
+      history.replaceState(history.state, "", location.pathname);
+    }
     try {
       const saved = sessionStorage.getItem("leadFilters");
       if (saved) set({ ...initial, ...JSON.parse(saved) });

@@ -1,3 +1,4 @@
+import { deliver, retryDue } from "../worker/notifications";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Miniflare } from "miniflare";
@@ -30,7 +31,9 @@ test("申请、重试、人工开通与状态流转", async (t) => {
   });
   t.after(() => mf.dispose());
   const db = await mf.getD1Database("DB");
-  const sql = await readFile("migrations/0001_leads.sql", "utf8");
+  const sql =
+    (await readFile("migrations/0001_leads.sql", "utf8")) +
+    (await readFile("migrations/0002_notifications.sql", "utf8"));
   await db.batch(
     sql
       .split(";")
@@ -39,6 +42,7 @@ test("申请、重试、人工开通与状态流转", async (t) => {
   );
   const env = {
     SITE_ORIGIN: origin,
+    LEAD_NOTIFY_TO: "operator@example.com",
     DB: db,
     LIMITER: { limit: async () => ({ success: true }) },
   } as unknown as Env;
@@ -147,4 +151,95 @@ test("申请、重试、人工开通与状态流转", async (t) => {
   await call(submit, { ...form, description: "x".repeat(18000) }, 413);
   env.LIMITER.limit = async () => ({ success: false });
   await call(submit, form, 429);
+
+  // Only the two distinct public requests may create notifications.
+  const { results: jobs } = await db
+    .prepare("SELECT * FROM lead_notifications ORDER BY repeated")
+    .all();
+  assert.equal(jobs.length, 2);
+  assert.deepEqual(
+    jobs.map((j) => j.repeated),
+    [0, 1],
+  );
+  const first = form.requestId;
+  const secondId = String(jobs[1].requestId);
+  const load = (id: string) =>
+    db
+      .prepare("SELECT * FROM lead_notifications WHERE requestId=?")
+      .bind(id)
+      .first();
+  const due = async (id: string) =>
+    db
+      .prepare("UPDATE lead_notifications SET nextAttempt=0 WHERE requestId=?")
+      .bind(id)
+      .run();
+  const sent: { subject: string; text: string; html: string; to: string }[] =
+    [];
+  let broken = true;
+  env.MAIL = {
+    send: async (message: unknown) => {
+      if (broken) throw Error("E_RATE_LIMIT_EXCEEDED internal");
+      sent.push(message as (typeof sent)[number]);
+      return { messageId: "mail-id" };
+    },
+  };
+  await Promise.all([deliver(env, first), deliver(env, first)]);
+  assert.equal((await load(first))?.attempts, 1);
+  await deliver(env, first);
+  assert.equal((await load(first))?.attempts, 1);
+  assert.equal((await load(first))?.lastError, "E_RATE_LIMIT_EXCEEDED");
+  for (const minutes of [5, 30, 120]) {
+    const pending = await load(secondId);
+    const started = Date.now();
+    if (pending?.attempts) await due(secondId);
+    await deliver(env, secondId);
+    const next = Number((await load(secondId))?.nextAttempt);
+    assert.ok(
+      next >= started + minutes * 60000 && next <= Date.now() + minutes * 60000,
+    );
+  }
+  await due(secondId);
+  await deliver(env, secondId);
+  assert.equal((await load(secondId))?.status, "failed");
+  assert.equal((await load(secondId))?.attempts, 4);
+  broken = false;
+  await due(first);
+  await Promise.all([retryDue(env), retryDue(env)]);
+  await retryDue(env);
+  assert.equal(sent.length, 1);
+  assert.equal(sent[0].to, "operator@example.com");
+  assert.ok(sent[0].text.includes("/admin/?lead=" + row.id));
+  assert.ok(
+    !sent[0].html.includes(form.phone) && !sent[0].text.includes(form.email),
+  );
+  assert.equal((await load(first))?.messageId, "mail-id");
+  assert.equal((await load(first))?.attempts, 2);
+  assert.equal((await load(first))?.status, "sent");
+  env.LIMITER.limit = async () => ({ success: true });
+  const followId = crypto.randomUUID();
+  const tasks: Promise<unknown>[] = [];
+  const response = await app.request(
+    origin + submit,
+    {
+      method: "POST",
+      headers: { origin, "content-type": "application/json" },
+      body: JSON.stringify({
+        ...form,
+        requestId: followId,
+        description: "<img src=x>",
+      }),
+    },
+    env,
+    {
+      waitUntil: (p: Promise<unknown>) => tasks.push(p),
+      passThroughOnException() {},
+      props: {},
+    },
+  );
+  assert.equal(response.status, 201);
+  await Promise.all(tasks);
+  assert.equal(sent.length, 2);
+  assert.match(sent[1].subject, /再次申请/);
+  assert.match(sent[1].html, /&lt;img src=x&gt;/);
+  assert.equal((await load(followId))?.status, "sent");
 });
