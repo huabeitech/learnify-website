@@ -176,37 +176,36 @@ test("申请、重试、人工开通与状态流转", async (t) => {
   const sent: { subject: string; text: string; html: string; to: string }[] =
     [];
   let broken = true;
-  env.MAIL = {
-    send: async (message: unknown) => {
-      if (broken) throw Error("E_RATE_LIMIT_EXCEEDED internal");
-      sent.push(message as (typeof sent)[number]);
-      return { messageId: "mail-id" };
-    },
+  const send = async (message: (typeof sent)[number]) => {
+    if (broken) throw Error("E_RATE_LIMIT_EXCEEDED internal");
+    sent.push(message);
+    return "mail-id";
   };
-  await Promise.all([deliver(env, first), deliver(env, first)]);
+  await Promise.all([deliver(env, first, send), deliver(env, first, send)]);
   assert.equal((await load(first))?.attempts, 1);
-  await deliver(env, first);
+  await deliver(env, first, send);
   assert.equal((await load(first))?.attempts, 1);
   assert.equal((await load(first))?.lastError, "E_RATE_LIMIT_EXCEEDED");
   for (const minutes of [5, 30, 120]) {
     const pending = await load(secondId);
     const started = Date.now();
     if (pending?.attempts) await due(secondId);
-    await deliver(env, secondId);
+    await deliver(env, secondId, send);
     const next = Number((await load(secondId))?.nextAttempt);
     assert.ok(
       next >= started + minutes * 60000 && next <= Date.now() + minutes * 60000,
     );
   }
   await due(secondId);
-  await deliver(env, secondId);
+  await deliver(env, secondId, send);
   assert.equal((await load(secondId))?.status, "failed");
   assert.equal((await load(secondId))?.attempts, 4);
   broken = false;
   await due(first);
-  await Promise.all([retryDue(env), retryDue(env)]);
-  await retryDue(env);
+  await Promise.all([retryDue(env, send), retryDue(env, send)]);
+  await retryDue(env, send);
   assert.equal(sent.length, 1);
+  assert.match(sent[0].html, /查看客户详情/);
   assert.equal(sent[0].to, "operator@example.com");
   assert.ok(sent[0].text.includes("/admin/?lead=" + row.id));
   assert.ok(
@@ -218,7 +217,13 @@ test("申请、重试、人工开通与状态流转", async (t) => {
   env.LIMITER.limit = async () => ({ success: true });
   const followId = crypto.randomUUID();
   const tasks: Promise<unknown>[] = [];
-  const response = await app.request(
+  const notifyApp = createApp(
+    undefined,
+    async () => true,
+    (env, id) => deliver(env, id, send),
+  );
+  env.LEAD_SMTP_PASSWORD = "test";
+  const response = await notifyApp.request(
     origin + submit,
     {
       method: "POST",

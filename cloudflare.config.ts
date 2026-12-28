@@ -15,11 +15,11 @@ export const worker = {
   env: {
     ...(recipient
       ? {
-          MAIL: bindings.sendEmail({ destinationAddress: recipient }),
           LEAD_NOTIFY_TO: bindings.text(recipient),
         }
       : {}),
-    DB: bindings.d1({ name: "learnify-leads" }),
+    LEAD_SMTP_PASSWORD: bindings.secret(),
+    DB: bindings.d1({ id: "843aceba-675b-41aa-9245-71f8c86a0a65" }),
     ASSETS: bindings.assets(),
     SITE_ORIGIN: bindings.text("https://learnify.huabei.pro"),
     LIMITER: bindings.rateLimit({

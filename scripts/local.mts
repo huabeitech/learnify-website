@@ -10,6 +10,7 @@ const local = await build({
   write: false,
   format: "esm",
   platform: "browser",
+  external: ["cloudflare:sockets"],
 });
 const mf = new Miniflare({
   host: "127.0.0.1",

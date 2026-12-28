@@ -88,7 +88,7 @@ pnpm run dev:leads
 3. 在 Turnstile 新建 Managed 组件，允许 `learnify.huabei.pro`。将公钥设为 Workers Builds 的构建变量 `TURNSTILE_SITE_KEY`，私钥存入现有 Worker 运行时 Secret `TURNSTILE_SECRET_KEY`。验证动作固定为 `trial_apply`。另设构建变量 `PRIVACY_EMAIL` 为接受隐私请求的工作邮箱，会公开展示在隐私说明中。
 4. 在 Zero Trust 启用 Access，创建一个 Self-hosted 应用，覆盖官网主机的 `/admin`、`/admin/*`、`/api/admin` 和 `/api/admin/*`，确认带与不带尾斜线均受保护。只允许指定运营邮箱，可用 One-time PIN，建议会话 8 小时。不要给公开申请接口 `/api/leads` 设置登录要求。所有获准人员共享客户管理权限，分配负责人不会授予登录权限。
 5. 在现有 Worker 的运行时 Secrets 设置 `CF_ACCESS_TEAM_DOMAIN`（形如 team.cloudflareaccess.com，不含协议、路径）和 `CF_ACCESS_AUD`（上述同一个应用的 Audience）。三项 Secret 均须在发布前确认已保存，不能写入 Git、前端变量或构建日志。
-6. 按下文完成发信域名、收件人验证及 LEAD_NOTIFY_TO 配置。保持原 Workers Builds 命令，使用 Node 24。配置文件绑定静态资源、D1 和限流器，限定官网来源，关闭 workers.dev 和版本预览。公开提交按来源 IP 在同一 Cloudflare 节点每 60 秒最多 5 次，业务去重另由 D1 唯一约束保证。确认限流命名空间 1024 未用于其他规则。管理页面和接口禁止公共缓存，检查自定义 Cache Rules 无覆盖。
+6. 按下文完成SMTP 密钥及 LEAD_NOTIFY_TO 配置。保持原 Workers Builds 命令，使用 Node 24。配置文件绑定静态资源、D1 和限流器，限定官网来源，关闭 workers.dev 和版本预览。公开提交按来源 IP 在同一 Cloudflare 节点每 60 秒最多 5 次，业务去重另由 D1 唯一约束保证。确认限流命名空间 1024 未用于其他规则。管理页面和接口禁止公共缓存，检查自定义 Cache Rules 无覆盖。
 7. 正式发布后分别用无痕窗口、未授权邮箱、授权邮箱检查登录及退出。用虚构资料验证人机校验、提交、搜索、跟进、登记，再核对旧申请和官网文档。检查 D1 读写、Worker CPU 时间和异常率。异常时回滚上一 Worker 版本及对应静态资源，保留 D1 数据，核对切换期间两端收到的申请。
 
 ### 运营说明
@@ -100,12 +100,12 @@ pnpm run dev:leads
 ### 新线索邮件与重试
 
 - 升级已有站点时，仅需在现有 D1 执行一次 [0002_notifications.sql](migrations/0002_notifications.sql)。不会为存量申请补发。
-- 用 Cloudflare Email Sending 接入发信域名 `learnify.huabei.pro`，确认 DNS 状态 ready。发件地址为 `notify@learnify.huabei.pro`。在 Destination Addresses 添加运营收件邮箱并通过邮件验证。Access 登录邮箱与发信收件地址需要分别验证。
-- 在 Workers Builds 的生产构建变量中设置 `LEAD_NOTIFY_TO`，只填一个已验证的地址。配置在构建时同时固定收件人和 MAIL 绑定的发送范围。修改收件人前先确认待发队列已处理，重新构建后才能生效。不要把邮箱密钥、验证链接或用户输入用作此配置。
+- 通知使用 Purelymail 的 `smtp.purelymail.com:465`（TLS），发件人为 `support@huabei.pro`。在生产 Worker 保存运行时 Secret `LEAD_SMTP_PASSWORD`，使用该邮箱的应用专用密码。密钥不进入构建变量或代码。
+- 在 Workers Builds 的生产构建变量中设置 `LEAD_NOTIFY_TO`（现为 `mlog1@qq.com`）。修改收件人前先确认待发队列已处理，重新构建后才能生效。
 - 线上提交成功后，Worker 异步发送文字与 HTML 通知。新的申请编号产生一封通知，同编号重试不新增通知。已有客户再次提交会标注再次申请。手动新增和编辑不会触发邮件。本地 `dev:leads` 不连接真实发信服务。
 - 邮件按钮指向 `/admin/?lead=<UUID>`。通过 Access 后打开详情，地址栏随即移除参数。链接本身不授予访问权限。
 - 首次失败后，按 5、30、120 分钟递增等待，最多额外尝试三次。Cron 每五分钟处理至多十条到期任务，实际时间受扫描间隔、积压和平台调度影响。发送中的任务十分钟无结果会被回收。若邮件已被接受但写回前进程中断，补发仍可能导致重复邮件。
-- 在 D1 用以下查询检查异常。sent 表示发信服务已接受，最终入箱仍受收件服务器影响。failed 记录需先排查收件人验证、发信 DNS 和限流，尤其是 DELIVERY_UNKNOWN 应先核对邮件活动记录，避免重复发送。删除客户时通知记录级联删除。
+- 在 D1 用以下查询检查异常。sent 表示发信服务已接受，最终入箱仍受收件服务器影响。failed 记录需先排查SMTP 凭据、发信 DNS 和限流，尤其是 DELIVERY_UNKNOWN 应先核对邮件活动记录，避免重复发送。删除客户时通知记录级联删除。
 
 ```sql
 SELECT requestId, status, attempts, lastError, datetime(nextAttempt/1000,'unixepoch') AS dueUtc

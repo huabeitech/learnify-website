@@ -1,3 +1,4 @@
+import { renderEmail } from "./email";
 import type { Env } from "./security";
 
 type Notification = {
@@ -17,62 +18,84 @@ const minute = 60_000;
 const retryMinutes = [5, 30, 120];
 const due = "status IN ('pending','sending') AND nextAttempt<=?";
 
-function escape(value: string) {
-  return value
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#39;");
-}
 function compose(n: Notification, site: string) {
   const title = n.repeated ? "客户再次申请试用" : "收到新的试用申请";
-  const link = site + "/admin/?lead=" + encodeURIComponent(n.leadId);
-  const fields = [
-    ["组织名称", n.name],
-    ["联系人", n.contact],
-    [
-      "手机号码",
-      n.phone.slice(0, n.phone.length < 9 ? 1 : 3) + "****" + n.phone.slice(-4),
-    ],
-    ["工作邮箱", n.email[0] + "***@" + n.email.split("@").pop()],
-    ["预计人数", n.size || "未填写"],
-    ["来源", n.source],
-    [
-      "提交时间",
-      new Date(n.createdAt + 8 * 3600000)
-        .toISOString()
-        .slice(0, 16)
-        .replace("T", " ") + "（北京时间）",
-    ],
-    ["需求摘要", n.description.trim().slice(0, 300) || "未填写"],
-  ];
-  const text = [
-    title,
-    ...fields.map(([label, value]) => label + "：" + value),
-    "查看客户详情 " + link,
-  ].join("\n");
-  const html = `<div style="max-width:580px;margin:auto;font:16px/1.7 sans-serif;color:#102d2b">
- <p style="color:#137650">青禾学院 · 客户线索</p><h2>${title}</h2>
- <table style="width:100%;text-align:left">${fields.map(([label, value]) => `<tr><th style="width:92px;vertical-align:top">${label}</th><td style="overflow-wrap:anywhere">${escape(value)}</td></tr>`).join("")}</table>
- <p><a style="display:inline-block;background:#137650;color:white;padding:10px 20px;border-radius:8px;text-decoration:none" href="${escape(link)}">查看客户详情</a></p>
- <small>客户填写的内容未经核实，请在后台跟进。此邮件由青禾学院自动发送。</small></div>`;
+  const time = new Date(n.createdAt + 8 * 3600000)
+    .toISOString()
+    .slice(0, 16)
+    .replace("T", " ");
   return {
-    from: { name: "青禾学院", email: "notify@learnify.huabei.pro" },
+    from: { name: "青禾学院", email: "support@huabei.pro" },
     to: n.recipient,
     subject:
       "【青禾学院】" +
       title +
       " · " +
-      n.name.replace(/[\r\n\u0000-\u001f\u007f]+/g, " ").slice(0, 64),
-    text,
-    html,
+      n.name.replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 64),
+    ...renderEmail({
+      title: n.name + (n.repeated ? "再次申请试用" : "申请试用"),
+      intro: n.source + "　·　" + time + "（北京时间）",
+      highlight: {
+        label: "客户需求",
+        value: n.description.trim().slice(0, 300) || "未填写",
+      },
+      fields: [
+        ["联系人", n.contact],
+        ["预计人数", n.size || "未填写"],
+        [
+          "手机号",
+          n.phone.slice(0, n.phone.length < 9 ? 1 : 3) +
+            "****" +
+            n.phone.slice(-4),
+        ],
+        ["工作邮箱", n.email[0] + "***@" + n.email.split("@").pop()],
+      ],
+      action: {
+        label: "查看客户详情",
+        url: site + "/admin/?lead=" + encodeURIComponent(n.leadId),
+      },
+      note: "查看完整联系方式需登录运营后台。",
+    }),
   };
+}
+
+type SendNotification = (
+  message: ReturnType<typeof compose>,
+  env: Env,
+) => Promise<string>;
+
+async function sendSMTP(message: ReturnType<typeof compose>, env: Env) {
+  if (!env.LEAD_SMTP_PASSWORD) throw Error("E_SMTP_CONFIG");
+  const { WorkerMailer, LogLevel } = await import("@workermailer/smtp");
+  const messageId = `<${crypto.randomUUID()}@huabei.pro>`;
+  const mailer = await WorkerMailer.connect({
+    host: "smtp.purelymail.com",
+    port: 465,
+    secure: true,
+    authType: "plain",
+    credentials: {
+      username: message.from.email,
+      password: env.LEAD_SMTP_PASSWORD,
+    },
+    logLevel: LogLevel.NONE,
+    socketTimeoutMs: 10_000,
+    responseTimeoutMs: 15_000,
+  });
+  try {
+    await mailer.send({ ...message, headers: { "Message-ID": messageId } });
+  } finally {
+    await mailer.close().catch(() => {});
+  }
+  return messageId;
 }
 
 // A conditional claim fences concurrent submit/cron deliveries. Recover an abandoned
 // claim after ten minutes. The attempt number also fences stale completions.
-export async function deliver(env: Env, id: string) {
+export async function deliver(
+  env: Env,
+  id: string,
+  send: SendNotification = sendSMTP,
+) {
   const db = env.DB,
     now = Date.now();
   const claim = await db
@@ -94,12 +117,24 @@ export async function deliver(env: Env, id: string) {
   let messageId: string;
   try {
     if (n.recipient !== env.LEAD_NOTIFY_TO) throw Error("Recipient changed");
-    const result = await env.MAIL.send(compose(n, env.SITE_ORIGIN));
-    messageId = result.messageId;
+    messageId = await send(compose(n, env.SITE_ORIGIN), env);
   } catch (error) {
     const delay = retryMinutes[claim.attempts - 1];
     const code =
-      error instanceof Error ? error.message.match(/\bE_[A-Z_]+\b/)?.[0] : null;
+      error instanceof Error
+        ? (error.message.match(/\bE_[A-Z_]+\b/)?.[0] ??
+          (/proxy request failed|disallowed address/i.test(error.message)
+            ? "E_SMTP_CONNECT"
+            : /timeout/i.test(error.message)
+              ? "E_SMTP_TIMEOUT"
+              : /requires authentication|supported auth method/i.test(
+                    error.message,
+                  )
+                ? "E_SMTP_AUTH"
+                : error.message
+                    .match(/\b[45]\d\d [45]\.\d+\.\d+\b/)?.[0]
+                    ?.replace(/[ .]/g, "_")))
+        : null;
     await db
       .prepare(
         `UPDATE lead_notifications SET status=?,nextAttempt=?,lastError=?
@@ -129,7 +164,7 @@ export async function deliver(env: Env, id: string) {
     .bind(Date.now(), messageId, id, claim.attempts)
     .run();
 }
-export async function retryDue(env: Env) {
+export async function retryDue(env: Env, send: SendNotification = sendSMTP) {
   const now = Date.now();
   await env.DB.prepare(
     "UPDATE lead_notifications SET status='failed',lastError='DELIVERY_UNKNOWN' WHERE status='sending' AND nextAttempt<=? AND attempts>?",
@@ -141,5 +176,5 @@ export async function retryDue(env: Env) {
   )
     .bind(now)
     .all<{ requestId: string }>();
-  for (const row of pending.results) await deliver(env, row.requestId);
+  for (const row of pending.results) await deliver(env, row.requestId, send);
 }

@@ -22,6 +22,7 @@ await build({
   bundle: true,
   format: "esm",
   platform: "browser",
+  external: ["cloudflare:sockets"],
   target: "es2022",
   outfile: join(getWorkerBundleDir(root), mainModule),
   minify: true,

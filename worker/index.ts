@@ -7,7 +7,11 @@ import { identity, verify, type Env } from "./security";
 import { create, detail, list, publicForm, manualForm, update } from "./leads";
 const ok = (data: unknown = null) => ({ code: 0, message: "", data });
 const fail = (code: number, message: string) => ({ code, message, data: null });
-export function createApp(auth = identity, validate = verify) {
+export function createApp(
+  auth = identity,
+  validate = verify,
+  deliverNotification = deliver,
+) {
   const app = new Hono<{ Bindings: Env; Variables: { actor: string } }>();
   app.onError((e, c) => {
     if (e instanceof HTTPException)
@@ -46,7 +50,8 @@ export function createApp(auth = identity, validate = verify) {
     if (!(await validate(data.turnstileToken, c.env)))
       return c.json(fail(400, "请重新完成人机验证"), 400);
     await create(c.env.DB, data, "系统", c.env.LEAD_NOTIFY_TO);
-    if (c.env.MAIL) c.executionCtx.waitUntil(deliver(c.env, data.requestId));
+    if (c.env.LEAD_SMTP_PASSWORD)
+      c.executionCtx.waitUntil(deliverNotification(c.env, data.requestId));
     return c.json(ok(), 201);
   });
   const protect = async (request: Request, env: Env) => {
