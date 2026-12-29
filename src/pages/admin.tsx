@@ -1,8 +1,7 @@
-import Layout from "@theme/Layout";
-import Head from "@docusaurus/Head";
+import { AdminLayout } from "../components/leads/admin-layout";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import { useState, useEffect, useRef } from "react";
-import { Plus, LogOut, Search, Inbox, RefreshCw } from "lucide-react";
+import { Plus, Search, Inbox, RefreshCw } from "lucide-react";
 import { Drawer } from "../components/leads/detail";
 import { api, message, time } from "../components/leads/api";
 import {
@@ -106,21 +105,10 @@ export default function Admin() {
   }
   const counts = data?.counts;
   return (
-    <Layout title="客户管理" noFooter>
-      <Head>
-        <meta name="robots" content="noindex,nofollow" />
-      </Head>
-      <main className="lead-admin">
+    <AdminLayout email={email}>
+      <section aria-labelledby="lead-title" className="lead-admin">
         <div className="lead-row top">
-          <h1>客户线索</h1>
-          <small>{email}</small>
-          <a
-            className="icon"
-            href="/cdn-cgi/access/logout"
-            aria-label="退出登录"
-          >
-            <LogOut size={18} />
-          </a>
+          <h1 id="lead-title">客户线索</h1>
           <button
             className="primary"
             disabled={!email}
@@ -327,7 +315,7 @@ export default function Admin() {
           )
         )}
         {id && <Drawer key={id} {...{ id, open, app, email, refresh }} />}
-      </main>
-    </Layout>
+      </section>
+    </AdminLayout>
   );
 }

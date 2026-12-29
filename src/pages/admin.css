@@ -1,6 +1,5 @@
 .lead-admin {
-  width: min(1520px, 94%);
-  margin: 36px auto;
+  padding-block: 32px;
   color: var(--ink);
   font-size: 14px;
 }
@@ -303,11 +302,7 @@
 }
 @media (max-width: 760px) {
   .lead-admin {
-    margin: 20px auto;
-    width: 92%;
-  }
-  .lead-admin .top small {
-    display: none;
+    padding-block: 20px;
   }
   .lead-admin .top h1 {
     font-size: 21px;

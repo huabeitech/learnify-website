@@ -3,7 +3,6 @@ import { useLocation } from "@docusaurus/router";
 export function Attribution() {
   const { pathname, search } = useLocation();
   useEffect(() => {
-    if (pathname.startsWith("/admin")) return;
     try {
       if (!pathname.startsWith("/apply"))
         sessionStorage.setItem("leadOrigin", pathname.slice(0, 256));

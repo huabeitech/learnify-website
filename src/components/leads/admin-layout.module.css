@@ -1,0 +1,80 @@
+.workspace {
+  flex: 1;
+  min-height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.container {
+  width: min(1520px, calc(100% - 2 * clamp(16px, 3vw, 48px)));
+  margin-inline: auto;
+}
+
+.header {
+  background: var(--panel);
+  border-bottom: 1px solid var(--edge);
+}
+
+.header .container,
+.brand,
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.header .container {
+  min-height: 60px;
+  justify-content: space-between;
+}
+
+.brand {
+  flex-shrink: 0;
+  font-weight: 650;
+  font-size: 16px;
+}
+
+.account {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.email {
+  overflow-wrap: anywhere;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.account .themeToggle {
+  width: 44px;
+  height: 44px;
+}
+
+.account a,
+.account button {
+  display: grid;
+  place-items: center;
+  color: var(--ink);
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+}
+
+.account a:hover,
+.account button:hover {
+  background: var(--raised);
+}
+
+@media (max-width: 640px) {
+  .header .container {
+    flex-wrap: wrap;
+    padding-block: 8px;
+    gap: 4px 12px;
+  }
+
+  .account {
+    margin-left: auto;
+    gap: 4px;
+  }
+}
