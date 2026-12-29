@@ -151,6 +151,12 @@
   height: 46px;
   text-decoration: none;
 }
+.secondary {
+  text-align: center;
+  margin: -12px 0 18px;
+  color: var(--ifm-color-emphasis-700);
+  font-size: 14px;
+}
 .page .action:hover {
   background: var(--tint);
 }

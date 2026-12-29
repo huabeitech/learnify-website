@@ -1,6 +1,14 @@
 import type { UseFormReturn } from "react-hook-form";
 import { sizes, type Contact } from "../../../shared/leads";
-export function ContactFields({ form }: { form: UseFormReturn<Contact> }) {
+export function ContactFields({
+  form,
+  tier,
+  descriptionLimit = 1000,
+}: {
+  form: UseFormReturn<Contact>;
+  tier?: string;
+  descriptionLimit?: number;
+}) {
   const {
     register,
     formState: { errors },
@@ -49,21 +57,29 @@ export function ContactFields({ form }: { form: UseFormReturn<Contact> }) {
             {...register("email")}
           />
         </label>
-        <label>
-          预计使用人数（选填）
-          <select {...register("size")}>
-            <option value="">请选择</option>
-            {sizes.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
+        {tier ? (
+          <label>
+            意向购买人数
+            <input readOnly value={tier + " 人档"} />
+            <input type="hidden" value="" {...register("size")} />
+          </label>
+        ) : (
+          <label>
+            预计使用人数（选填）
+            <select {...register("size")}>
+              <option value="">请选择</option>
+              {sizes.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
       <label>
         需求描述（选填）
         <textarea
           rows={3}
-          maxLength={1000}
+          maxLength={descriptionLimit}
           placeholder="您希望解决什么培训或考试问题？"
           {...register("description")}
         />

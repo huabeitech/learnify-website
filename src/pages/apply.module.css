@@ -13,25 +13,6 @@
   font-size: clamp(36px, 3.8vw, 52px);
   letter-spacing: -0.04em;
 }
-.intro h1 span {
-  margin-right: 0.18em;
-  color: var(--ifm-color-primary);
-}
-.terms,
-.terms span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.terms {
-  flex-wrap: wrap;
-  column-gap: 24px;
-  margin-top: 24px;
-  font-weight: 600;
-}
-.terms svg {
-  color: var(--ifm-color-primary);
-}
 .intro p {
   max-width: 24em;
   margin: 16px 0 0;
@@ -120,11 +101,6 @@
   }
   .intro h1 {
     font-size: clamp(27px, 6vw, 34px);
-  }
-  .terms {
-    margin-top: 14px;
-    font-size: 14px;
-    column-gap: 16px;
   }
   .intro p {
     max-width: none;

@@ -14,7 +14,7 @@ const form = {
   size: "",
   description: "测试申请",
   privacyAccepted: true,
-  privacyVersion: "1.0",
+  privacyVersion: "1.1",
   turnstileToken: "ok",
   requestId: crypto.randomUUID(),
 };
@@ -244,7 +244,39 @@ test("申请、重试、人工开通与状态流转", async (t) => {
   assert.equal(response.status, 201);
   await Promise.all(tasks);
   assert.equal(sent.length, 2);
-  assert.match(sent[1].subject, /再次申请/);
+  assert.match(sent[1].subject, /再次提交试用申请/);
   assert.match(sent[1].html, /&lt;img src=x&gt;/);
   assert.equal((await load(followId))?.status, "sent");
+  delete env.LEAD_SMTP_PASSWORD;
+  await call(
+    submit,
+    {
+      ...form,
+      name: "直接购买",
+      intent: "purchase",
+      tier: "500",
+      requestId: crypto.randomUUID(),
+    },
+    201,
+  );
+  const paid = (await call(url + "?source=" + encodeURIComponent("购买咨询")))
+    .items[0];
+  const direct = url + "/" + paid.id;
+  assert.match((await call(direct)).description, /500 人档/);
+  await call(direct + "/status", { status: "converted", version: 1 });
+  assert.equal((await call(direct)).status, "converted");
+  await call(
+    submit,
+    {
+      ...form,
+      name: "本地实施",
+      intent: "private",
+      requestId: crypto.randomUUID(),
+    },
+    201,
+  );
+  assert.equal(
+    (await call(url + "?source=" + encodeURIComponent("实施咨询"))).total,
+    1,
+  );
 });

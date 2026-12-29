@@ -69,8 +69,10 @@ export default {
           className: "login",
         },
         {
-          label: "免费试用",
-          to: "/apply",
+          label: "免费使用",
+          href: app + "/register",
+          target: "_blank",
+          rel: "noopener noreferrer",
           position: "right",
           className: "access",
         },

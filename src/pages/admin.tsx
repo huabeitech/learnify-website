@@ -7,6 +7,7 @@ import { api, message, time } from "../components/leads/api";
 import {
   states,
   sources,
+  webSources,
   day,
   type Listing,
   type Status,
@@ -160,7 +161,7 @@ export default function Admin() {
             onChange={(e) => filter({ source: e.target.value })}
           >
             <option value="">全部来源</option>
-            {["官网申请", ...sources].map((s) => (
+            {[...webSources, ...sources].map((s) => (
               <option key={s}>{s}</option>
             ))}
           </select>

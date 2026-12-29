@@ -245,7 +245,7 @@ export function Drawer(props: Props) {
             {mode === "trial" && (
               <>
                 <p>
-                  请先在平台创建组织并选中「试用版」，再根据实际结果登记。此操作不会创建组织或发送邮件。
+                  请先在平台核对组织和专业版试用权益，再根据实际结果登记。此操作不会创建组织或发送邮件。
                 </p>
                 <div className="pair">
                   <label>
@@ -410,7 +410,7 @@ export function Drawer(props: Props) {
                     前往平台开通 <ArrowUpRight size={15} />
                   </a>
                   <button className="primary" onClick={() => show("trial")}>
-                    登记开通结果
+                    登记试用结果
                   </button>
                 </>
               )}
@@ -431,7 +431,7 @@ export function Drawer(props: Props) {
             </div>
             {actions.includes("trial") && (
               <small>
-                在平台创建组织时，请将默认的自定义套餐改为「试用版」。
+                请先核对客户是否已有组织。直接成交可在确认线下付款并完成交付后标记已转正式，无需登记试用。
               </small>
             )}
             <h4>跟进记录</h4>

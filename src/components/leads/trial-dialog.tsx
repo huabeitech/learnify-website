@@ -1,5 +1,6 @@
 import { useLocation } from "@docusaurus/router";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { consultation } from "../../../shared/leads";
 import { X } from "lucide-react";
 import "./trial-dialog.css";
 
@@ -9,6 +10,7 @@ export function TrialDialog() {
   const { pathname } = useLocation();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     dialog.current?.close();
@@ -33,7 +35,6 @@ export function TrialDialog() {
         link.target ||
         link.origin !== location.origin ||
         !/^\/apply\/?$/.test(link.pathname) ||
-        link.search ||
         link.hash
       )
         return;
@@ -42,6 +43,7 @@ export function TrialDialog() {
         ? document.querySelector<HTMLElement>(".navbar__toggle")
         : link;
       trigger?.focus({ preventScroll: true });
+      setSearch(link.search);
       setOpen(true);
     }
     document.addEventListener("click", show, true);
@@ -56,7 +58,7 @@ export function TrialDialog() {
     <dialog
       ref={dialog}
       className="trial-dialog"
-      aria-label="申请免费试用"
+      aria-label={consultation(search).title}
       onKeyDown={(event) => {
         if (event.key !== "Tab") return;
         const controls = event.currentTarget.querySelectorAll<HTMLElement>(
@@ -85,7 +87,7 @@ export function TrialDialog() {
             <X size={21} />
           </button>
           <Suspense fallback={<p role="status">正在加载申请表…</p>}>
-            <TrialForm modal />
+            <TrialForm modal search={search} />
           </Suspense>
         </div>
       )}

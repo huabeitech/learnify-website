@@ -19,7 +19,8 @@ const retryMinutes = [5, 30, 120];
 const due = "status IN ('pending','sending') AND nextAttempt<=?";
 
 function compose(n: Notification, site: string) {
-  const title = n.repeated ? "客户再次申请试用" : "收到新的试用申请";
+  const subject = n.source === "官网申请" ? "试用申请" : n.source;
+  const title = (n.repeated ? "客户再次提交" : "收到新的") + subject;
   const time = new Date(n.createdAt + 8 * 3600000)
     .toISOString()
     .slice(0, 16)
@@ -33,7 +34,7 @@ function compose(n: Notification, site: string) {
       " · " +
       n.name.replace(/[\u0000-\u001f\u007f]+/g, " ").slice(0, 64),
     ...renderEmail({
-      title: n.name + (n.repeated ? "再次申请试用" : "申请试用"),
+      title: n.name + (n.repeated ? "再次提交" : "提交") + subject,
       intro: n.source + "　·　" + time + "（北京时间）",
       highlight: {
         label: "客户需求",

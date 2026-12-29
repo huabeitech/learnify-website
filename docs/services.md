@@ -19,7 +19,9 @@ sidebar_label: 部署与技术支持
 
 ## 发起咨询
 
-在 GitHub [新建商业咨询](https://github.com/huabeitech/learnify/issues/new?template=service.yml)，说明场景、规模和最希望解决的问题。例如：
+可以[咨询购买专业版](/apply/?intent=purchase)或[咨询私有化实施](/apply/?intent=private)。无需注册，工作人员将联系您线下确认需求与报价。
+
+也可以在 GitHub [新建商业咨询](https://github.com/huabeitech/learnify/issues/new?template=service.yml)，说明场景、规模和最希望解决的问题。例如：
 
 > 我们计划给约 300 人做入职培训。已有一批 Excel 题目，需要在内网部署。希望先试一门课和一场考试，想了解要准备哪些环境和迁移材料。
 
