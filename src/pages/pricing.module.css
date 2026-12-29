@@ -33,7 +33,7 @@
   position: relative;
   padding: 32px clamp(19px, 2.1vw, 32px);
   border: 1px solid var(--edge);
-  border-radius: 20px;
+  border-radius: 16px;
   background: var(--panel);
   box-shadow: 0 6px 20px #153c3205;
   display: flex;
@@ -41,10 +41,13 @@
 }
 .cards .pro {
   border-color: var(--accent);
-  background: linear-gradient(var(--tint), var(--panel) 62%);
+  background: linear-gradient(
+    color-mix(in srgb, var(--accent) 10%, var(--panel)),
+    var(--panel) 65%
+  );
   box-shadow:
     0 0 0 1px var(--accent),
-    0 12px 32px #00756710;
+    0 16px 40px #00756719;
 }
 .plant {
   position: absolute;

@@ -18,7 +18,7 @@ import {
   Terminal,
   Copy,
   Check,
-  ChevronDown,
+  Plus,
   Database,
   Network,
   ScrollText,
@@ -97,14 +97,14 @@ function Heading({
   title,
   children,
 }: {
-  label: string;
+  label?: string;
   title: string;
   children?: React.ReactNode;
 }) {
   return (
     <div className="sectionHead">
       <div>
-        <small>{label}</small>
+        {label && <small>{label}</small>}
         <h2>{title}</h2>
       </div>
       {children}
@@ -211,7 +211,7 @@ function QuickStart({ app }: { app: string }) {
 
   return (
     <Section id="quick-start">
-      <Heading label="快速上手" title="从第一门课程开始" />
+      <Heading label="快速上手" title="三步开启企业培训" />
       <div className="start-tabs" role="tablist" aria-label="选择上手方式">
         {startTabs.map(({ id, label, icon: Icon }, i) => (
           <button
@@ -304,7 +304,7 @@ function Features() {
   const [, name, image, text, doc] = modules[selected];
   return (
     <Section id="features">
-      <Heading label="平台功能" title="从课程学习到考试阅卷。">
+      <Heading title="覆盖培训全流程">
         <p>
           培训负责人在管理后台安排任务，学员用同一个账号学习、练习和查成绩。
         </p>
@@ -330,6 +330,7 @@ function Features() {
             rel="noreferrer"
           >
             <img
+              key={image}
               src={"/img/screens/" + image + ".png"}
               loading="lazy"
               alt={name + "界面，点击查看大图"}
@@ -352,7 +353,7 @@ function Demo() {
   const [name, label, , command] = commands[index];
   return (
     <Section id="routing">
-      <Heading label="本机部署" title="选择一条部署命令。">
+      <Heading label="本机部署" title="快速部署 Learnify">
         <p>
           按需切换命令。首次体验可在终端直接运行，其余命令在 Learnify
           仓库根目录执行。
@@ -406,25 +407,31 @@ function Demo() {
 function Scenarios() {
   return (
     <Section id="scenarios">
-      <Heading label="培训场景" title="安排下一次培训。">
+      <Heading title="适用于多种培训场景">
         <p>按培训目标选择课程、练习和考核方式。</p>
       </Heading>
       <div className="three">
-        {scenarios.map(([name, title, desc, a, b, c, slug]) => (
-          <article key={name}>
-            <small>{name}</small>
-            <h3>{title}</h3>
-            <p>{desc}</p>
-            <ol>
-              {[a, b, c].map((step) => (
-                <li key={step}>{step}</li>
-              ))}
-            </ol>
-            <Link to={"/docs/" + slug}>
-              操作指南 <ArrowRight size={14} />
-            </Link>
-          </article>
-        ))}
+        {scenarios.map(([name, title, desc, a, b, c, slug], i) => {
+          const Icon = [GraduationCap, NotebookPen, FileCheck2][i];
+          return (
+            <article key={name}>
+              <small>
+                <Icon size={18} />
+                {name}
+              </small>
+              <h3>{title}</h3>
+              <p>{desc}</p>
+              <ol>
+                {[a, b, c].map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
+              <Link to={"/docs/" + slug}>
+                操作指南 <ArrowRight size={14} />
+              </Link>
+            </article>
+          );
+        })}
       </div>
     </Section>
   );
@@ -451,7 +458,7 @@ export default function Home() {
                 </b>
               </Link>
               <h1>
-                <span>开源</span> 企业培训平台
+                <span>开源</span>企业培训平台
               </h1>
               <p>
                 在线发布课程、组织考试、跟进学习进度。10
@@ -506,7 +513,7 @@ export default function Home() {
         <Scenarios />
         <Demo />
         <Section id="deploy">
-          <Heading label="部署与服务" title="选择适合团队的部署方式。">
+          <Heading title="灵活的部署方式">
             <p>支持私有部署，也可按需咨询数据迁移、定制开发和维护服务。</p>
           </Heading>
           <div className="three">
@@ -535,12 +542,12 @@ export default function Home() {
           </div>
         </Section>
         <Section id="faq">
-          <Heading label="指南与帮助" title="常见问题。" />
+          <Heading title="常见问题" />
           {questions.map(([q, a]) => (
             <details key={q}>
               <summary>
                 {q}
-                <ChevronDown size={17} />
+                <Plus size={18} />
               </summary>
               <p>{a}</p>
             </details>
