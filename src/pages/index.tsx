@@ -7,6 +7,7 @@ import {
   ArrowRight,
   ArrowUpRight,
   BookOpen,
+  Building2,
   NotebookPen,
   ListChecks,
   GraduationCap,
@@ -143,83 +144,129 @@ function CopyButton({
     </button>
   );
 }
+const startTabs = [
+  {
+    id: "organize",
+    label: "创建组织",
+    icon: Building2,
+    action: { path: "/register", label: "免费创建组织" },
+    steps: [
+      [
+        "创建免费组织",
+        "验证邮箱，填写组织名称并设置密码。注册后直接使用免费版。",
+      ],
+      ["发布课程", "在管理后台添加学员，创建一门图文课程并发布上架。"],
+      ["指派学习", "选择课程和学员。学员完成学习后，在学习记录中查看进度。"],
+    ],
+  },
+  {
+    id: "learn",
+    label: "参加培训",
+    icon: GraduationCap,
+    action: { path: "/login", label: "登录学习" },
+    steps: [
+      ["获取账号", "使用组织管理员提供的网址和账号，无需创建新组织。"],
+      ["登录学习", "进入学员端，打开组织指派的课程，按章节完成学习。"],
+      ["查看进度", "在个人中心查看学习记录、考试成绩和获得的证书。"],
+    ],
+  },
+  {
+    id: "local",
+    label: "本机体验",
+    icon: Terminal,
+    action: null,
+    steps: quickStart,
+  },
+];
+
 function QuickStart({ app }: { app: string }) {
-  const [mode, setMode] = useState(0);
-  const steps =
-    mode === 0
-      ? [
-          [
-            "创建免费组织",
-            "验证邮箱，填写组织名称并设置密码。注册后直接使用免费版。",
-          ],
-          ["发布课程", "在管理后台添加学员，创建一门图文课程并发布上架。"],
-          [
-            "指派学习",
-            "选择课程和学员。学员完成学习后，在学习记录中查看进度。",
-          ],
-        ]
-      : [
-          ["获取账号", "使用组织管理员提供的网址和账号，无需创建新组织。"],
-          ["登录学习", "进入学员端，打开组织指派的课程，按章节完成学习。"],
-          ["查看进度", "在个人中心查看学习记录、考试成绩和获得的证书。"],
-        ];
+  const [active, setActive] = useState(0);
+
+  function navigate(
+    event: React.KeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ) {
+    const count = startTabs.length;
+    let next: number;
+    switch (event.key) {
+      case "ArrowLeft":
+        next = (index + count - 1) % count;
+        break;
+      case "ArrowRight":
+        next = (index + 1) % count;
+        break;
+      case "Home":
+        next = 0;
+        break;
+      case "End":
+        next = count - 1;
+        break;
+      default:
+        return;
+    }
+    event.preventDefault();
+    setActive(next);
+    document.getElementById("start-tab-" + startTabs[next].id)?.focus();
+  }
+
   return (
     <Section id="quick-start">
-      <Heading label="快速上手" title="从第一门课程开始">
-        <div className="start-tabs">
-          {["在线创建组织", "已有账号，去学习", "本机体验"].map((title, i) => (
-            <button
-              key={title}
-              aria-pressed={mode === i}
-              onClick={() => setMode(i)}
-            >
-              {title}
-            </button>
-          ))}
-        </div>
-      </Heading>
-      {mode === 2 ? (
-        <>
+      <Heading label="快速上手" title="从第一门课程开始" />
+      <div className="start-tabs" role="tablist" aria-label="选择上手方式">
+        {startTabs.map(({ id, label, icon: Icon }, i) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            id={"start-tab-" + id}
+            aria-controls={"start-panel-" + id}
+            aria-selected={active === i}
+            tabIndex={active === i ? 0 : -1}
+            onClick={() => setActive(i)}
+            onKeyDown={(event) => navigate(event, i)}
+          >
+            <Icon size={18} aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
+      {startTabs.map(({ id, steps, action }, index) => (
+        <div
+          key={id}
+          role="tabpanel"
+          id={"start-panel-" + id}
+          aria-labelledby={"start-tab-" + id}
+          hidden={active !== index}
+        >
           <div className="three">
-            {quickStart.map(([title, text, cmd], i) => (
+            {steps.map(([title, text, cmd], i) => (
               <article key={title}>
                 <h3>
                   <span>0{i + 1}</span>
                   {title}
                 </h3>
                 <p>{text}</p>
-                <div className="shell">
-                  <code>{cmd}</code>
-                  <CopyButton value={cmd} compact />
-                </div>
+                {cmd && (
+                  <div className="shell">
+                    <code>{cmd}</code>
+                    <CopyButton value={cmd} compact />
+                  </div>
+                )}
+                {i === 0 && action && (
+                  <a
+                    className="cta"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href={app + action.path}
+                  >
+                    {action.label} <ArrowRight size={15} />
+                  </a>
+                )}
               </article>
             ))}
           </div>
-        </>
-      ) : (
-        <div className="three">
-          {steps.map(([title, text], i) => (
-            <article key={title}>
-              <h3>
-                <span>0{i + 1}</span>
-                {title}
-              </h3>
-              <p>{text}</p>
-              {i === 0 && (
-                <a
-                  className="cta"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  href={app + (mode === 0 ? "/register" : "/login")}
-                >
-                  {mode === 0 ? "免费创建组织" : "登录学习"}{" "}
-                  <ArrowRight size={15} />
-                </a>
-              )}
-            </article>
-          ))}
         </div>
-      )}
+      ))}
       <div className="guide">
         <div>
           <small>青禾学院 · Learnify</small>
