@@ -15,7 +15,7 @@ const advanced = [
 ];
 const portals = [
   { label: "进入学员端", href: app + "/learn" },
-  { label: "管理后台", href: app + "/dashboard" },
+  { label: "进入管理端", href: app + "/dashboard" },
 ];
 export default {
   title: "青禾学院",
