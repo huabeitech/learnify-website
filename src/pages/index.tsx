@@ -269,7 +269,7 @@ function QuickStart({ app }: { app: string }) {
       ))}
       <div className="guide">
         <div>
-          <small>青禾学院 · Learnify</small>
+          <small>青禾学院</small>
           <h3>从一门入职课程开始，体验完整培训流程</h3>
           <p>先登录学员端读课件、做练习，再用管理员账号查看参与进度。</p>
           <Link className="cta" to="/docs/start">
@@ -353,7 +353,7 @@ function Demo() {
   const [name, label, , command] = commands[index];
   return (
     <Section id="routing">
-      <Heading label="本机部署" title="快速部署 Learnify">
+      <Heading label="本机部署" title="快速部署青禾学院">
         <p>
           按需切换命令。首次体验可在终端直接运行，其余命令在 Learnify
           仓库根目录执行。
@@ -444,7 +444,7 @@ export default function Home() {
   useBrokenLinks().collectAnchor("hero");
   return (
     <Layout
-      title="Learnify · 企业培训与在线考试系统"
+      title="企业培训与在线考试系统"
       description="可自部署的开源企业培训平台，支持课程学习、练习、在线考试与阅卷。"
     >
       <main className="om">

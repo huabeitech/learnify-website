@@ -19,7 +19,7 @@ const portals = [
 ];
 export default {
   title: "青禾学院",
-  tagline: "Learnify · 企业培训与在线考试系统",
+  tagline: "企业培训与在线考试系统",
   favicon: "img/logo.svg",
   url: process.env.SITE_URL || "http://localhost:3300",
   baseUrl: "/",
