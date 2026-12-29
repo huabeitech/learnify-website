@@ -8,13 +8,21 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   contactSchema,
+  consultation,
   privacyVersion,
   type Contact,
 } from "../../../shared/leads";
 import { ContactFields } from "./contact";
 import "../../pages/apply.css";
 
-export default function TrialForm({ modal = false }: { modal?: boolean }) {
+export default function TrialForm({
+  modal = false,
+  search = "",
+}: {
+  modal?: boolean;
+  search?: string;
+}) {
+  const { intent, tier, title, description } = consultation(search);
   const { app, turnstileSiteKey } = useDocusaurusContext().siteConfig
     .customFields as { app: string; turnstileSiteKey: string };
   const form = useForm<Contact>({ resolver: zodResolver(contactSchema) });
@@ -37,6 +45,8 @@ export default function TrialForm({ modal = false }: { modal?: boolean }) {
         signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           ...values,
+          intent,
+          tier,
           requestId: requestId.current,
           privacyAccepted: new FormData(event?.target).get("privacy") === "on",
           privacyVersion,
@@ -65,22 +75,37 @@ export default function TrialForm({ modal = false }: { modal?: boolean }) {
       {done ? (
         <section role="status">
           <CheckCircle2 size={44} />
-          <h2>试用申请已提交</h2>
-          <p>工作人员将尽快与您联系，确认使用需求并协助开通试用组织。</p>
+          <h2>{intent === "trial" ? "试用申请" : "咨询"}已提交</h2>
+          <p>
+            {tier && "意向购买 " + tier + " 人档。"}
+            工作人员将通过电话或邮件与您确认需求和后续安排。
+          </p>
           <Link to="/docs/training">查看培训管理指南</Link>　
           {!modal && <Link to="/">返回首页</Link>}
         </section>
       ) : (
         <>
-          <h2>{modal ? "申请免费试用" : "申请信息"}</h2>
+          <h2>{modal ? title : "联系信息"}</h2>
           <p>
-            {modal && "开通后免费体验 14 天，最多支持 10 人使用。"}已有账号？
-            <a href={app + "/login"}>登录</a>
+            {modal && description}
+            {intent === "trial" && (
+              <a
+                href={app + "/login?redirect=%2Fdashboard%3Ftrial%3D100"}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                登录申请
+              </a>
+            )}
           </p>
           <form method="post" onSubmit={form.handleSubmit(send)}>
-            <ContactFields form={form} />
+            <ContactFields
+              form={form}
+              tier={tier}
+              descriptionLimit={intent === "trial" ? 1000 : 960}
+            />
             <small>
-              提交的信息将用于联系您及开通试用。请勿提交密码或敏感业务资料。
+              提交的信息将用于联系您及处理本次需求。请勿提交密码或敏感业务资料。
             </small>
             <label className="consent">
               <input type="checkbox" name="privacy" required />
@@ -111,7 +136,11 @@ export default function TrialForm({ modal = false }: { modal?: boolean }) {
             )}
             {error && <span role="alert">{error}</span>}
             <button disabled={busy || !token}>
-              {busy ? "正在提交…" : "提交试用申请"}
+              {busy
+                ? "正在提交…"
+                : intent === "trial"
+                  ? "提交试用申请"
+                  : "提交咨询"}
             </button>
           </form>
         </>

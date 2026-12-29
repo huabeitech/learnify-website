@@ -1,4 +1,5 @@
 import { useState } from "react";
+import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import Layout from "@theme/Layout";
 import Link from "@docusaurus/Link";
 import { Check, ChevronDown, Minus, Plus } from "lucide-react";
@@ -60,7 +61,7 @@ function Plant({ level }: { level: number }) {
 const faq = [
   [
     "免费版和 14 天试用有什么区别？",
-    "免费版长期有效，最多可启用 10 名学员。现在可申请 14 天免费试用，最多 10 名学员，开通后开始计时。",
+    "注册后默认开通长期有效的免费版。组织管理员可单独申请专业版试用，审核通过后可体验 SCORM 课件等功能 14 天，到期恢复免费版。购买专业版无需先试用。",
   ],
   [
     "学员人数怎么计算？",
@@ -90,6 +91,9 @@ const faq = [
 export default function Pricing() {
   const [index, setIndex] = useState(0);
   const [diff, setDiff] = useState(false);
+  const { app } = useDocusaurusContext().siteConfig.customFields as {
+    app: string;
+  };
   const tier = tiers[index];
   const members = formatNumber(tier.members) + " 人";
   const space = tier.storage + " GB";
@@ -100,10 +104,10 @@ export default function Pricing() {
       desc: "适合个人和小团队开展培训",
       price: "0",
       unit: "永久免费",
-      action: "申请 14 天试用",
-      to: "/apply",
+      action: "免费创建组织",
+      to: app + "/register",
       items: [
-        "10 名学员，1 GB 存储空间",
+        "最多 10 人，1 GB 存储空间",
         "课程、题库、练习与考试",
         "人工阅卷、证书与学习统计",
         "一次性赠送 100 AI 积分",
@@ -114,8 +118,8 @@ export default function Pricing() {
       desc: "适合定期组织培训和考试的团队",
       price: formatNumber(tier.price),
       unit: "/ 年",
-      action: "申请免费试用",
-      to: "/apply",
+      action: "咨询购买",
+      to: "/apply/?intent=purchase&tier=" + tier.members,
       items: [
         members + "，" + space + " 存储空间",
         "免费版全部功能及 SCORM 课件",
@@ -125,8 +129,8 @@ export default function Pricing() {
     },
     {
       desc: "适合有内网部署或系统集成需求的组织",
-      action: "联系我们",
-      to: "/docs/services/#发起咨询",
+      action: "咨询实施服务",
+      to: "/apply/?intent=private",
       items: [
         "部署在自有服务器，数据自主管理",
         "协助接入企业现有的 AI 模型",
@@ -201,14 +205,35 @@ export default function Pricing() {
                     <ChevronDown size={16} />
                   </label>
                 ) : i === 0 ? (
-                  "试用期 14 天，最多 10 名学员"
+                  "10 个启用账号，含管理员"
                 ) : (
                   "根据您的部署环境和需求定制方案"
                 )}
               </div>
-              <Link className={styles.action} to={plan.to}>
+              <a
+                className={styles.action}
+                href={plan.to}
+                {...(i === 0
+                  ? { target: "_blank", rel: "noopener noreferrer" }
+                  : {})}
+              >
                 {plan.action}
-              </Link>
+              </a>
+              <div className={styles.secondary}>
+                {i === 0 ? (
+                  "注册即可使用，无需申请"
+                ) : i === 1 ? (
+                  <a
+                    href={app + "/register?trial=" + tier.members}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    申请专业版试用 14 天
+                  </a>
+                ) : (
+                  <Link to="/docs/deployment">查看免费部署指南</Link>
+                )}
+              </div>
               <ul>
                 {plan.items.map((item) => (
                   <li key={item}>
@@ -221,7 +246,8 @@ export default function Pricing() {
           ))}
         </div>
         <p className={styles.note}>
-          以上价格与权益供参考。云端试用统一为 14 天，最多 10 名学员。
+          以上为参考价格和权益，购买请联系工作人员线下办理。专业版试用自审核通过起
+          14 天，含 10 个账号、1 GB 存储、100 AI 积分和 SCORM，到期恢复免费版。
         </p>
         <section>
           <div className={styles.heading}>

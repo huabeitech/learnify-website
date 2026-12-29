@@ -5,6 +5,9 @@ import {
   privacyVersion,
   states,
   sources,
+  webSources,
+  intents,
+  tiers,
   reasons,
   channels,
   transitions,
@@ -14,6 +17,8 @@ import {
 import type { Env } from "./security";
 type DB = Env["DB"];
 export const publicForm = contactSchema.extend({
+  intent: z.enum(intents).default("trial"),
+  tier: z.enum(tiers).optional(),
   requestId: z.uuid(),
   privacyAccepted: z.literal(true),
   privacyVersion: z.literal(privacyVersion),
@@ -44,7 +49,26 @@ export async function create(
     id = crypto.randomUUID(),
     org = key(data.name);
   const manual = "source" in data,
-    source = manual ? data.source : "官网申请";
+    source = manual
+      ? data.source
+      : data.intent === "purchase"
+        ? "购买咨询"
+        : data.intent === "private"
+          ? "实施咨询"
+          : "官网申请";
+  const description =
+    manual || data.intent === "trial"
+      ? data.description
+      : [
+          data.intent === "purchase"
+            ? "专业版购买咨询" + (data.tier ? " · " + data.tier + " 人档" : "")
+            : "私有化实施咨询",
+          data.description,
+        ]
+          .filter(Boolean)
+          .join("\n");
+  if (description.length > 1000)
+    throw new HTTPException(400, { message: "需求描述过长，请缩短后重试" });
   const requestId = manual ? crypto.randomUUID() : data.requestId;
   const privacy = manual ? null : data.privacyVersion;
   // Only the first request creates a lead. A second submission never replaces verified contact details.
@@ -63,7 +87,7 @@ export async function create(
       data.phone,
       data.email,
       data.size,
-      data.description,
+      description,
       source,
       manual ? "" : data.referrer,
       manual ? "" : data.utmSource,
@@ -87,7 +111,7 @@ export async function create(
       .bind(
         requestId,
         source,
-        data.description,
+        description,
         now,
         privacy,
         org,
@@ -110,7 +134,9 @@ export async function create(
       .bind(
         operator,
         id,
-        manual ? "手动新增客户" : "官网提交试用申请",
+        manual
+          ? "手动新增客户"
+          : "官网提交" + (source === "官网申请" ? "试用申请" : source),
         now,
         requestId,
       ),
@@ -135,7 +161,7 @@ export async function create(
 const date = z.iso.date();
 const filters = z.object({
   status: z.enum(Object.keys(states) as Status[]).optional(),
-  source: z.enum(["官网申请", ...sources]).optional(),
+  source: z.enum([...webSources, ...sources]).optional(),
   owner: z.string().max(128).optional(),
   keyword: z.string().trim().max(128).optional(),
   from: date.optional(),

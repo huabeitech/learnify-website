@@ -60,7 +60,6 @@
 .pill b,
 .strip .frame,
 .copy,
-.specs,
 .pills,
 .choice,
 .console > div,
@@ -238,25 +237,6 @@
 .sectionHead p {
   line-height: 1.7;
   margin-top: 22px;
-}
-.specs {
-  justify-self: end;
-  align-self: end;
-}
-.specs div {
-  font-size: 13px;
-  color: var(--muted);
-}
-.specs div + div {
-  padding-left: 32px;
-  margin-left: 32px;
-  border-left: 1px solid var(--edge);
-}
-.specs b {
-  display: block;
-  font-size: 21px;
-  line-height: 1.2;
-  color: var(--ink);
 }
 #quick-start small:before {
   content: ">_";
@@ -605,10 +585,6 @@
   .om .cta {
     padding-inline: 16px;
   }
-  .specs div + div {
-    margin-left: 16px;
-    padding-left: 16px;
-  }
 }
 @media (max-width: 928px) {
   .opening {
@@ -652,9 +628,6 @@
   }
   .sectionHead p {
     margin: 0;
-  }
-  .specs {
-    justify-self: start;
   }
   .guide {
     padding: 24px;
@@ -798,4 +771,29 @@
   .actions .cta:first-child {
     min-width: 215px;
   }
+}
+
+.om .start-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.om .start-tabs button {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 14px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.om .start-tabs button[aria-pressed="true"] {
+  color: white;
+  background: var(--ifm-color-primary-dark);
+  border-color: transparent;
+}
+.om #quick-start .three .cta {
+  margin-top: 12px;
+  font-size: 14px;
 }

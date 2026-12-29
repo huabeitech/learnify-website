@@ -8,8 +8,8 @@ export const states = {
 };
 export type Status = keyof typeof states;
 export const transitions: Record<Status, Status[]> = {
-  pending: ["following", "trial", "closed"],
-  following: ["trial", "closed"],
+  pending: ["following", "trial", "converted", "closed"],
+  following: ["trial", "converted", "closed"],
   trial: ["converted", "closed"],
   converted: [],
   closed: ["following"],
@@ -33,7 +33,33 @@ export const reasons = [
   "其他",
 ] as const;
 export const sources = ["微信咨询", "客户介绍", "线下沟通", "其他"] as const;
-export const privacyVersion = "1.0";
+export const privacyVersion = "1.1";
+export const webSources = ["官网申请", "购买咨询", "实施咨询"] as const;
+export const intents = ["trial", "purchase", "private"] as const;
+export const tiers = ["100", "300", "500", "1000"] as const;
+export function consultation(search: string) {
+  const params = new URLSearchParams(search);
+  const intent = z.enum(intents).catch("trial").parse(params.get("intent"));
+  const tier =
+    intent === "purchase"
+      ? z.enum(tiers).catch("100").parse(params.get("tier"))
+      : undefined;
+  const title =
+    intent === "purchase"
+      ? "咨询购买专业版"
+      : intent === "private"
+        ? "咨询私有化实施"
+        : "申请专业版试用";
+  const description =
+    intent === "purchase"
+      ? "意向购买 " +
+        tier +
+        " 人档。无需注册或试用，工作人员将联系您确认报价和线下付款方式。"
+      : intent === "private"
+        ? "无需注册云端账号。工作人员将联系您确认部署环境、实施范围和报价。"
+        : "已有组织请登录后在「我的服务」申请。试用自审核通过起 14 天，最多支持 10 人。";
+  return { intent, tier, title, description };
+}
 export const contactSchema = z.object({
   name: z.string().trim().min(1, "请填写组织名称").max(128),
   contact: z.string().trim().min(1, "请填写联系人").max(64),

@@ -143,38 +143,83 @@ function CopyButton({
     </button>
   );
 }
-function QuickStart() {
+function QuickStart({ app }: { app: string }) {
+  const [mode, setMode] = useState(0);
+  const steps =
+    mode === 0
+      ? [
+          [
+            "创建免费组织",
+            "验证邮箱，填写组织名称并设置密码。注册后直接使用免费版。",
+          ],
+          ["发布课程", "在管理后台添加学员，创建一门图文课程并发布上架。"],
+          [
+            "指派学习",
+            "选择课程和学员。学员完成学习后，在学习记录中查看进度。",
+          ],
+        ]
+      : [
+          ["获取账号", "使用组织管理员提供的网址和账号，无需创建新组织。"],
+          ["登录学习", "进入学员端，打开组织指派的课程，按章节完成学习。"],
+          ["查看进度", "在个人中心查看学习记录、考试成绩和获得的证书。"],
+        ];
   return (
     <Section id="quick-start">
-      <Heading label="快速上手" title="安装、运行、体验。">
-        <div className="specs">
-          {[
-            ["2", "演示账号"],
-            ["3", "启动步骤"],
-            [":3100", "本机端口"],
-          ].map(([number, text]) => (
-            <div key={text}>
-              <b>{number}</b>
-              {text}
-            </div>
+      <Heading label="快速上手" title="从第一门课程开始">
+        <div className="start-tabs">
+          {["在线创建组织", "已有账号，去学习", "本机体验"].map((title, i) => (
+            <button
+              key={title}
+              aria-pressed={mode === i}
+              onClick={() => setMode(i)}
+            >
+              {title}
+            </button>
           ))}
         </div>
       </Heading>
-      <div className="three">
-        {quickStart.map(([title, text, cmd], i) => (
-          <article key={title}>
-            <h3>
-              <span>0{i + 1}</span>
-              {title}
-            </h3>
-            <p>{text}</p>
-            <div className="shell">
-              <code>{cmd}</code>
-              <CopyButton value={cmd} compact />
-            </div>
-          </article>
-        ))}
-      </div>
+      {mode === 2 ? (
+        <>
+          <div className="three">
+            {quickStart.map(([title, text, cmd], i) => (
+              <article key={title}>
+                <h3>
+                  <span>0{i + 1}</span>
+                  {title}
+                </h3>
+                <p>{text}</p>
+                <div className="shell">
+                  <code>{cmd}</code>
+                  <CopyButton value={cmd} compact />
+                </div>
+              </article>
+            ))}
+          </div>
+        </>
+      ) : (
+        <div className="three">
+          {steps.map(([title, text], i) => (
+            <article key={title}>
+              <h3>
+                <span>0{i + 1}</span>
+                {title}
+              </h3>
+              <p>{text}</p>
+              {i === 0 && (
+                <a
+                  className="cta"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  href={app + (mode === 0 ? "/register" : "/login")}
+                >
+                  {mode === 0 ? "免费创建组织" : "登录学习"}{" "}
+                  <ArrowRight size={15} />
+                </a>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
       <div className="guide">
         <div>
           <small>青禾学院 · Learnify</small>
@@ -338,7 +383,8 @@ function Scenarios() {
   );
 }
 export default function Home() {
-  const { github } = useDocusaurusContext().siteConfig.customFields as {
+  const { app, github } = useDocusaurusContext().siteConfig.customFields as {
+    app: string;
     github: string;
   };
   useBrokenLinks().collectAnchor("hero");
@@ -361,20 +407,26 @@ export default function Home() {
                 <span>开源</span> 企业培训平台
               </h1>
               <p>
-                用青禾学院组织课程、练习和在线考试，让培训资料和学习记录留在自己的服务器上。
+                在线发布课程、组织考试、跟进学习进度。10
+                人以内的团队可永久免费使用，也能部署到自己的服务器。
               </p>
               <div className="actions">
-                <Link className="cta" to="/apply">
-                  免费试用 <ArrowRight size={16} />
-                </Link>
+                <a
+                  className="cta"
+                  href={app + "/register"}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  免费使用 <ArrowRight size={16} />
+                </a>
                 <Link className="cta secondary" to="/docs/deployment">
                   <Server size={16} /> 私有部署
                 </Link>
               </div>
               <div className="trust">
-                <Link to="/docs/deployment">
-                  <Server size={15} />
-                  私有部署
+                <Link to="/pricing">
+                  <ListChecks size={15} />
+                  版本对比
                 </Link>
                 <a href={github}>
                   <PackageOpen size={15} />
@@ -402,7 +454,7 @@ export default function Home() {
             </div>
           </div>
         </section>
-        <QuickStart />
+        <QuickStart app={app} />
         <Features />
         <Scenarios />
         <Demo />
