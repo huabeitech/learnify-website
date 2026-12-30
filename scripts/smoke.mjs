@@ -30,6 +30,16 @@ try {
     legacy.headers.get("location"),
     origin + "/docs/start/?from=old",
   );
+  for (const path of ["/docs", "/docs/"]) {
+    for (const method of ["GET", "HEAD"]) {
+      const docs = await mf.dispatchFetch(origin + path + "?from=help", {
+        method,
+        redirect: "manual",
+      });
+      assert.equal(docs.status, 302);
+      assert.equal(docs.headers.get("location"), "/docs/start/?from=help");
+    }
+  }
   for (const p of [
     "/",
     "/apply/",

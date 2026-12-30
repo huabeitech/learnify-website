@@ -32,6 +32,12 @@ export function createApp(
       return c.redirect(c.env.SITE_ORIGIN + url.pathname + url.search, 302);
     }
     if (url.origin !== c.env.SITE_ORIGIN) return c.notFound();
+    if (
+      (url.pathname === "/docs" || url.pathname === "/docs/") &&
+      (c.req.method === "GET" || c.req.method === "HEAD")
+    ) {
+      return c.redirect("/docs/start/" + url.search, 302);
+    }
     if (!/^\/(api|admin)(\/|$)/.test(url.pathname))
       return c.env.ASSETS.fetch(c.req.raw);
     c.header("Cache-Control", "private, no-store");
