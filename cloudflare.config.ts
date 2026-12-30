@@ -4,11 +4,11 @@ export const worker = {
   name: "learnify-website",
   compatibilityDate: "2026-12-17",
   entrypoint: "worker/index.ts",
-  domains: ["learnify.huabei.pro"],
+  domains: ["qinghe.huabei.pro", "learnify.huabei.pro"],
   workersDev: false,
   previewUrls: false,
   assets: {
-    runWorkerFirst: ["/api/*", "/admin", "/admin/*"],
+    runWorkerFirst: ["/*"],
     notFoundHandling: "404-page" as const,
   },
   triggers: [triggers.scheduled({ schedule: "*/5 * * * *" })],
@@ -21,7 +21,7 @@ export const worker = {
     LEAD_SMTP_PASSWORD: bindings.secret(),
     DB: bindings.d1({ id: "843aceba-675b-41aa-9245-71f8c86a0a65" }),
     ASSETS: bindings.assets(),
-    SITE_ORIGIN: bindings.text("https://learnify.huabei.pro"),
+    SITE_ORIGIN: bindings.text("https://qinghe.huabei.pro"),
     LIMITER: bindings.rateLimit({
       namespace: "1024",
       simple: { limit: 5, period: 60 },

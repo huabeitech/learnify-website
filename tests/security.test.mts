@@ -7,7 +7,7 @@ import { verify, type Env } from "../worker/security";
 const env = {
   CF_ACCESS_AUD: "leads",
   CF_ACCESS_TEAM_DOMAIN: "test.cloudflareaccess.com",
-  SITE_ORIGIN: "https://learnify.huabei.pro",
+  SITE_ORIGIN: "https://qinghe.huabei.pro",
   TURNSTILE_SECRET_KEY: "test-only",
 } as Env;
 test("Access 只接受签名、有效期、签发方及应用均正确的身份", async (t) => {
@@ -59,7 +59,7 @@ test("Access 只接受签名、有效期、签发方及应用均正确的身份"
 test("Turnstile 核对来源和操作，拒绝无效结果", async (t) => {
   const valid = {
     success: true,
-    hostname: "learnify.huabei.pro",
+    hostname: "qinghe.huabei.pro",
     action: "trial_apply",
   };
   let result = valid;

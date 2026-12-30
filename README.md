@@ -50,7 +50,7 @@ pnpm serve
 
 官网咨询和客户管理需要同时发布 Worker 与静态资源。首次合并前按下方清单配置生产环境。
 
-[官网](https://learnify.huabei.pro/) 由 Cloudflare Workers 托管。[学员端](https://learnify-app.huabei.pro/learn)和[管理后台](https://learnify-app.huabei.pro/dashboard)使用独立的业务域名。
+[官网](https://qinghe.huabei.pro/) 由 Cloudflare Workers 托管。[学员端](https://qinghe-app.huabei.pro/learn)和[管理后台](https://qinghe-app.huabei.pro/dashboard)使用独立的业务域名。
 
 在 Workers Builds 中连接 `huabeitech/learnify-website`，生产分支为 `main`，根目录为 `/`。构建命令为 `pnpm run build:cloudflare`，部署命令为 `pnpm run deploy:cloudflare`，关闭其他分支的预览构建。完成连接后，推送到 `main` 会触发发布。可在 Cloudflare 的 `learnify-website` 构建记录中按提交号核对结果。
 
@@ -87,7 +87,7 @@ pnpm run dev:leads
 
 1. 在 Cloudflare 账号中确认客户信息处理地域、隐私告知、联系邮箱和保留策略。D1 的位置偏好不保证数据驻留中国大陆。确认 Workers Builds 的发布凭证能部署现有 Worker、使用 D1 和域名。预览和测试不要连接生产数据库。
 2. 在 D1 创建 `learnify-leads`，使用 D1 控制台在空库按顺序执行 [0001_leads.sql](migrations/0001_leads.sql) 和 [0002_notifications.sql](migrations/0002_notifications.sql)，各执行一次。检查 leads、lead_submissions、lead_activities、lead_views、lead_notifications 及其索引。代码按名称绑定为 `DB`。已有同名库先核实归属与结构。
-3. 在 Turnstile 新建 Managed 组件，允许 `learnify.huabei.pro`。将公钥设为 Workers Builds 的构建变量 `TURNSTILE_SITE_KEY`，私钥存入现有 Worker 运行时 Secret `TURNSTILE_SECRET_KEY`。验证动作固定为 `trial_apply`。另设构建变量 `PRIVACY_EMAIL` 为接受隐私请求的工作邮箱，会公开展示在隐私说明中。
+3. 在 Turnstile 新建 Managed 组件，允许 `qinghe.huabei.pro`。将公钥设为 Workers Builds 的构建变量 `TURNSTILE_SITE_KEY`，私钥存入现有 Worker 运行时 Secret `TURNSTILE_SECRET_KEY`。验证动作固定为 `trial_apply`。另设构建变量 `PRIVACY_EMAIL` 为接受隐私请求的工作邮箱，会公开展示在隐私说明中。
 4. 在 Zero Trust 启用 Access，创建一个 Self-hosted 应用，覆盖官网主机的 `/admin`、`/admin/*`、`/api/admin` 和 `/api/admin/*`，确认带与不带尾斜线均受保护。只允许指定运营邮箱，可用 One-time PIN，建议会话 8 小时。不要给公开申请接口 `/api/leads` 设置登录要求。所有获准人员共享客户管理权限，分配负责人不会授予登录权限。
 5. 在现有 Worker 的运行时 Secrets 设置 `CF_ACCESS_TEAM_DOMAIN`（形如 team.cloudflareaccess.com，不含协议、路径）和 `CF_ACCESS_AUD`（上述同一个应用的 Audience）。三项 Secret 均须在发布前确认已保存，不能写入 Git、前端变量或构建日志。
 6. 按下文完成SMTP 密钥及 LEAD_NOTIFY_TO 配置。保持原 Workers Builds 命令，使用 Node 24。配置文件绑定静态资源、D1 和限流器，限定官网来源，关闭 workers.dev 和版本预览。公开提交按来源 IP 在同一 Cloudflare 节点每 60 秒最多 5 次，业务去重另由 D1 唯一约束保证。确认限流命名空间 1024 未用于其他规则。管理页面和接口禁止公共缓存，检查自定义 Cache Rules 无覆盖。

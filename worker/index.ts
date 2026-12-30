@@ -24,7 +24,16 @@ export function createApp(
     return c.json(fail(503, "服务暂时不可用，请稍后重试"), 503);
   });
   app.use("*", async (c, next) => {
-    if (new URL(c.req.url).origin !== c.env.SITE_ORIGIN) return c.notFound();
+    const url = new URL(c.req.url);
+    if (
+      url.origin === "https://learnify.huabei.pro" &&
+      ["GET", "HEAD"].includes(c.req.method)
+    ) {
+      return c.redirect(c.env.SITE_ORIGIN + url.pathname + url.search, 302);
+    }
+    if (url.origin !== c.env.SITE_ORIGIN) return c.notFound();
+    if (!/^\/(api|admin)(\/|$)/.test(url.pathname))
+      return c.env.ASSETS.fetch(c.req.raw);
     c.header("Cache-Control", "private, no-store");
     if (
       c.req.method !== "GET" &&

@@ -5,7 +5,7 @@ import { Miniflare } from "miniflare";
 import { readFile } from "node:fs/promises";
 import { createApp } from "../worker/index";
 import type { Env } from "../worker/security";
-const origin = "https://learnify.huabei.pro";
+const origin = "https://qinghe.huabei.pro";
 const form = {
   name: "示例学校",
   contact: "测试",

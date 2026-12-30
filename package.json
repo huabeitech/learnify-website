@@ -6,7 +6,7 @@
     "build": "docusaurus build",
     "serve": "docusaurus serve --port 3300 --no-open",
     "typecheck": "tsc --noEmit",
-    "build:cloudflare": "pnpm typecheck && SITE_URL=https://learnify.huabei.pro APP_URL=https://learnify-app.huabei.pro pnpm build && node --experimental-strip-types scripts/bundle.mts",
+    "build:cloudflare": "pnpm typecheck && SITE_URL=https://qinghe.huabei.pro APP_URL=https://qinghe-app.huabei.pro pnpm build && node --experimental-strip-types scripts/bundle.mts",
     "deploy:cloudflare": "node scripts/deploy.mjs",
     "test": "tsx --test tests/*.test.mts",
     "dev:leads": "tsx scripts/local.mts"

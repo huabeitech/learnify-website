@@ -21,6 +21,15 @@ const mf = new Miniflare({
   },
 });
 try {
+  const legacy = await mf.dispatchFetch(
+    "https://learnify.huabei.pro/docs/start/?from=old",
+    { redirect: "manual" },
+  );
+  assert.equal(legacy.status, 302);
+  assert.equal(
+    legacy.headers.get("location"),
+    origin + "/docs/start/?from=old",
+  );
   for (const p of [
     "/",
     "/apply/",
