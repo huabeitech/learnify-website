@@ -1,3 +1,4 @@
+import { Contact } from "../components/Contact";
 import { useLocation } from "@docusaurus/router";
 import { TrialDialog } from "../components/leads/trial-dialog";
 import { Attribution } from "../components/leads/attribution";
@@ -9,6 +10,7 @@ export default function Root({ children }: { children: React.ReactNode }) {
       <Attribution />
       <TrialDialog />
       {children}
+      <Contact key={pathname} />
     </>
   );
 }

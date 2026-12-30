@@ -1,0 +1,90 @@
+.trigger,
+.panel {
+  --edge-gap: 20px;
+  --offset: calc(clamp(84px, 14dvh, 160px) + env(safe-area-inset-bottom));
+  position: fixed;
+  inset: auto var(--edge-gap) var(--offset) auto;
+  box-shadow: 0 6px 24px #052e2926;
+}
+
+.trigger,
+.close,
+.panel a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  border: 0;
+}
+
+.trigger {
+  z-index: calc(var(--ifm-z-index-fixed) - 1);
+  flex-direction: column;
+  width: 48px;
+  padding: 16px 0;
+  border-radius: 24px;
+  background: var(--ifm-color-primary);
+  color: var(--on-primary);
+  font-weight: 600;
+}
+
+.trigger span {
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+}
+
+.trigger:hover {
+  background: var(--ifm-color-primary-dark);
+}
+
+.panel {
+  right: calc(var(--edge-gap) + 60px);
+  bottom: min(var(--offset), max(12px, 100dvh - 334px));
+  margin: 0;
+  width: min(260px, 100vw - var(--edge-gap) - 72px);
+  max-height: calc(100dvh - 24px);
+  padding: 18px 18px 4px;
+  background: var(--panel);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  text-align: center;
+}
+
+.close {
+  position: absolute;
+  top: 6px;
+  right: 4px;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  color: var(--muted);
+}
+
+.close:hover {
+  color: var(--ink);
+}
+
+.panel img {
+  display: block;
+  margin: 12px auto 16px;
+  background: white;
+  padding: 10px;
+  border-radius: 10px;
+  height: auto;
+}
+
+.panel a {
+  border-top: 1px solid var(--rule);
+  min-height: 48px;
+}
+
+@media (max-width: 768px) {
+  .trigger,
+  .panel {
+    --edge-gap: 8px;
+  }
+}
